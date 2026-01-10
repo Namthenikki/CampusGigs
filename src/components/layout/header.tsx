@@ -2,7 +2,7 @@
 "use client";
 
 import Link from 'next/link';
-import { Briefcase, User, LogOut, PlusCircle, LogIn, ShoppingCart } from 'lucide-react';
+import { Briefcase, User, LogOut, PlusCircle, LogIn, ShoppingCart, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -15,10 +15,31 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth, getFirebaseAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { collection, query, where, onSnapshot, getFirestore } from 'firebase/firestore';
+import type { Notification } from '@/lib/types';
+
 
 export function Header() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const db = getFirestore();
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+
+
+  useEffect(() => {
+    if (user) {
+      const notificationsRef = collection(db, 'notifications');
+      const q = query(notificationsRef, where('userId', '==', user.uid), where('read', '==', false));
+      
+      const unsubscribe = onSnapshot(q, (snapshot) => {
+        setUnreadNotifications(snapshot.size);
+      });
+
+      return () => unsubscribe();
+    }
+  }, [user, db]);
+
 
   const handleLogout = async () => {
     const auth = getFirebaseAuth();
@@ -58,6 +79,17 @@ export function Header() {
           )}
         </nav>
         <div className="flex items-center gap-2">
+           {user && (
+             <Button onClick={() => router.push('/notifications')} variant="ghost" size="icon" className="relative">
+              <Bell className="h-5 w-5" />
+              {unreadNotifications > 0 && (
+                <span className="absolute top-1 right-1 flex h-4 w-4">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-4 w-4 bg-accent text-xs items-center justify-center text-accent-foreground">{unreadNotifications}</span>
+                </span>
+              )}
+            </Button>
+           )}
           <Button onClick={() => handleProtectedLink('/gigs/post')} className="hidden sm:flex" variant="outline">
               <PlusCircle className="mr-2 h-4 w-4" />
               Post a Gig
@@ -100,6 +132,13 @@ export function Header() {
                   <Link href="/my-orders">
                     <ShoppingCart className="mr-2 h-4 w-4" />
                     My Orders
+                  </Link>
+                </DropdownMenuItem>
+                 <DropdownMenuItem asChild className="cursor-pointer">
+                  <Link href="/notifications">
+                    <Bell className="mr-2 h-4 w-4" />
+                    Notifications 
+                    {unreadNotifications > 0 && <span className="ml-auto text-xs bg-accent text-accent-foreground rounded-full px-2">{unreadNotifications}</span>}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="cursor-pointer">

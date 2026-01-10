@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { doc, getDoc, getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, getFirestore, collection, addDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter, notFound } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
@@ -46,7 +46,7 @@ export default function GigPage({ params }: GigPageProps) {
     }
   }, [db, params.id]);
 
-  const handleOrder = async () => {
+  const handleRequestService = async () => {
     if (!user) {
       router.push('/login');
       return;
@@ -55,28 +55,45 @@ export default function GigPage({ params }: GigPageProps) {
 
     setIsOrdering(true);
     try {
-      await addDoc(collection(db, 'orders'), {
+      const batch = writeBatch(db);
+      
+      // 1. Create the new order document
+      const orderRef = doc(collection(db, 'orders'));
+      batch.set(orderRef, {
         gigId: gig.id,
         buyerId: user.uid,
-        buyerName: user.displayName,
+        buyerName: user.displayName || 'Anonymous',
         sellerId: gig.sellerId,
         title: gig.title,
         price: gig.price,
-        status: 'pending',
+        status: 'pending_approval',
         createdAt: serverTimestamp(),
       });
 
+      // 2. Create a notification for the seller
+      const notificationRef = doc(collection(db, 'notifications'));
+      batch.set(notificationRef, {
+          userId: gig.sellerId,
+          type: "new_request",
+          message: `${user.displayName || 'A user'} requested your gig: "${gig.title}"`,
+          orderId: orderRef.id,
+          read: false,
+          createdAt: serverTimestamp()
+      });
+      
+      await batch.commit();
+
       toast({
-        title: 'Order Placed!',
-        description: 'Your order has been successfully placed.',
+        title: 'Request Sent!',
+        description: 'Your request has been sent to the seller for approval.',
       });
       router.push('/my-orders');
     } catch (error) {
-      console.error('Error placing order:', error);
+      console.error('Error requesting service:', error);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Failed to place order. Please try again.',
+        description: 'Failed to send request. Please try again.',
       });
     } finally {
       setIsOrdering(false);
@@ -103,18 +120,18 @@ export default function GigPage({ params }: GigPageProps) {
               <CardDescription className="text-lg">{gig.sellerName}</CardDescription>
             </div>
             <div className="flex-shrink-0 w-full sm:w-auto">
-              <Button onClick={handleOrder} size="lg" className='w-full' disabled={isOrdering || user?.uid === gig.sellerId}>
+              <Button onClick={handleRequestService} size="lg" className='w-full' disabled={isOrdering || user?.uid === gig.sellerId}>
                 {isOrdering ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Placing Order...
+                    Sending Request...
                   </>
                 ) : user?.uid === gig.sellerId ? (
                   "This is your gig"
                 ) : (
                   <>
                     <ShoppingCart className="mr-2 h-4 w-4" />
-                    Order Now (${gig.price.toFixed(2)})
+                    Request Service (${gig.price.toFixed(2)})
                   </>
                 )}
               </Button>

@@ -23,13 +23,16 @@ interface OrderListProps {
 
 const statusColors: Record<OrderStatus, string> = {
   pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
+  pending_approval: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+  in_progress: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
   completed: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
-  cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
+  cancelled: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
+  rejected: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
 };
 
 export function OrderList({ orders, listType }: OrderListProps) {
-  const cardTitle = listType === 'purchase' ? 'My Purchases' : 'My Sales';
-  const cardDescription = listType === 'purchase' ? 'Gigs you have ordered.' : 'Gigs you have sold.';
+  const cardTitle = listType === 'purchase' ? 'My Purchases' : 'My Active & Past Sales';
+  const cardDescription = listType === 'purchase' ? 'Gigs you have ordered.' : 'Orders you have accepted, completed, or declined.';
 
   if (orders.length === 0) {
     return (
@@ -76,11 +79,11 @@ export function OrderList({ orders, listType }: OrderListProps) {
                 <TableCell>${order.price.toFixed(2)}</TableCell>
                 <TableCell>
                   <Badge variant="outline" className={cn("border-0 capitalize", statusColors[order.status])}>
-                    {order.status}
+                    {order.status.replace('_', ' ')}
                   </Badge>
                 </TableCell>
                  <TableCell className="text-right">
-                    <Button asChild variant="secondary" size="sm">
+                    <Button asChild variant="secondary" size="sm" disabled={order.status === 'rejected'}>
                         <Link href={`/order/${order.id}`}>
                             Open Order
                             <ArrowRight className="ml-2 h-4 w-4" />

@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter, notFound, useParams } from 'next/navigation';
 import { getFirestore, doc, onSnapshot, updateDoc, collection, addDoc, serverTimestamp, query, orderBy } from 'firebase/firestore';
 import type { Order, Message } from '@/lib/types';
-import { Loader2, Send, Download, CheckCircle } from 'lucide-react';
+import { Loader2, Send, Download, CheckCircle, Ban } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -91,7 +91,7 @@ export default function OrderDetailsPage() {
       await addDoc(messagesRef, {
         text: newMessage.trim(),
         senderId: user.uid,
-        senderName: user.displayName,
+        senderName: user.displayName || 'User',
         timestamp: serverTimestamp(),
       });
       setNewMessage('');
@@ -126,6 +126,7 @@ export default function OrderDetailsPage() {
 
   const isSeller = user?.uid === order.sellerId;
   const isBuyer = user?.uid === order.buyerId;
+  const isChatDisabled = order.status !== 'in_progress';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
@@ -145,12 +146,13 @@ export default function OrderDetailsPage() {
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Status</span>
               <Badge className={cn('capitalize', {
-                  'bg-yellow-400/20 text-yellow-700 border-yellow-400/50': order.status === 'pending',
+                  'bg-yellow-400/20 text-yellow-700 border-yellow-400/50': order.status === 'pending' || order.status === 'pending_approval',
+                  'bg-purple-400/20 text-purple-700 border-purple-400/50': order.status === 'in_progress',
                   'bg-green-400/20 text-green-700 border-green-400/50': order.status === 'completed',
-                  'bg-red-400/20 text-red-700 border-red-400/50': order.status === 'cancelled',
-              })} variant="outline">{order.status}</Badge>
+                  'bg-red-400/20 text-red-700 border-red-400/50': order.status === 'cancelled' || order.status === 'rejected',
+              })} variant="outline">{order.status.replace('_', ' ')}</Badge>
             </div>
-            {isSeller && order.status === 'pending' && (
+            {isSeller && order.status === 'in_progress' && (
                 <Button onClick={handleMarkAsComplete} className="w-full">
                     <CheckCircle className="mr-2 h-4 w-4" />
                     Mark as Complete
@@ -191,7 +193,11 @@ export default function OrderDetailsPage() {
                         </div>
                     ))
                 ) : (
-                    <div className="text-center text-muted-foreground py-8">Start the conversation!</div>
+                    <div className="text-center text-muted-foreground py-8">
+                      {order.status === 'pending_approval' && 'Wait for the seller to approve the request to start chatting.'}
+                      {order.status === 'in_progress' && 'Start the conversation!'}
+                      {order.status === 'rejected' && 'This request was declined.'}
+                    </div>
                 )}
                  <div ref={messagesEndRef} />
             </CardContent>
@@ -200,10 +206,10 @@ export default function OrderDetailsPage() {
                     <Input 
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
-                        placeholder="Type your message..."
-                        disabled={isSubmitting}
+                        placeholder={isChatDisabled ? "Chat is disabled" : "Type your message..."}
+                        disabled={isSubmitting || isChatDisabled}
                     />
-                    <Button type="submit" disabled={isSubmitting || !newMessage.trim()}>
+                    <Button type="submit" disabled={isSubmitting || !newMessage.trim() || isChatDisabled}>
                         {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                         <span className="sr-only">Send</span>
                     </Button>

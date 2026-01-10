@@ -34,7 +34,7 @@ export interface Application {
   status: 'Submitted' | 'Viewed' | 'Accepted' | 'Rejected';
 }
 
-export type OrderStatus = 'pending' | 'completed' | 'cancelled';
+export type OrderStatus = 'pending_approval' | 'in_progress' | 'completed' | 'rejected' | 'pending' | 'cancelled';
 
 
 export interface Order {
@@ -55,4 +55,14 @@ export interface Message {
     senderId: string;
     senderName: string;
     timestamp: Timestamp;
+}
+
+export interface Notification {
+  id: string;
+  userId: string;
+  type: 'new_request' | 'order_update';
+  message: string;
+  orderId: string;
+  read: boolean;
+  createdAt: Timestamp;
 }
