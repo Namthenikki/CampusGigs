@@ -202,7 +202,11 @@ export default function OrderDetailsPage() {
         {isBuyer && order.status === 'pending_approval' && (
             <Alert variant="default" className="bg-blue-50 border-blue-200 text-blue-800">
                 <AlertTitle>Waiting for Approval</AlertTitle>
-                <AlertDescription>The seller has been notified. You can chat with them once they accept your request.</AlertDescription>
+                <AlertDescription>The seller has been notified. You can chat with them once they accept your request.
+                <p className="text-sm text-muted-foreground italic p-3 border-l-2 mt-2">
+                    Your message: "{order.initialMessage}"
+                </p>
+                </AlertDescription>
             </Alert>
         )}
         {isBuyer && order.status === 'rejected' && (
@@ -277,7 +281,7 @@ export default function OrderDetailsPage() {
                     <Input 
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
-                        placeholder={isChatDisabled ? "Chat is disabled" : "Type your message..."}
+                        placeholder={isChatDisabled ? "Chat is disabled for this order" : "Type your message..."}
                         disabled={isSubmitting || isChatDisabled}
                     />
                     <Button type="submit" disabled={isSubmitting || !newMessage.trim() || isChatDisabled}>

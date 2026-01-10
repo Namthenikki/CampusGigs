@@ -104,7 +104,12 @@ export default function NotificationsPage() {
                     <div className="flex gap-2 self-end sm:self-center">
                         {notif.type === 'new_request' && (
                             <Button asChild size="sm">
-                                <Link href="/my-orders">View Request</Link>
+                                <Link href={`/order/${notif.orderId}`}>View Request</Link>
+                            </Button>
+                        )}
+                         {notif.type === 'order_update' && (
+                            <Button asChild size="sm">
+                                <Link href={`/order/${notif.orderId}`}>View Order</Link>
                             </Button>
                         )}
                         {!notif.read && (
