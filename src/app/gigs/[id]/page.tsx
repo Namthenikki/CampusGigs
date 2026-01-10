@@ -40,8 +40,8 @@ export default function GigPage({ params }: GigPageProps) {
                 <DollarSign className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <p className="text-muted-foreground">Pay Rate</p>
-                <p className="font-semibold text-lg">${gig.payRate.toFixed(2)} / {gig.payType}</p>
+                <p className="text-muted-foreground">Pricing</p>
+                <p className="font-semibold text-lg">Starting at ${gig.payRate.toFixed(2)}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 p-4 bg-secondary/50 rounded-lg">
@@ -56,7 +56,7 @@ export default function GigPage({ params }: GigPageProps) {
           </div>
           
           <div>
-            <h3 className="text-xl font-headline font-semibold mb-2">Job Description</h3>
+            <h3 className="text-xl font-headline font-semibold mb-2">Service Description</h3>
             <p className="text-foreground/80 leading-relaxed whitespace-pre-wrap">
               {gig.description}
             </p>

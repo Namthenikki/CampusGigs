@@ -27,7 +27,7 @@ export function GigCard({ gig }: GigCardProps) {
       <CardFooter className="flex justify-between items-center border-t pt-4">
         <div className="flex items-center gap-2 font-semibold text-primary">
           <DollarSign className="h-5 w-5" />
-          <span>{gig.payRate.toFixed(2)} / {gig.payType}</span>
+          <span>Starting at ${gig.payRate.toFixed(2)}</span>
         </div>
         <Button asChild variant="default" size="sm">
           <Link href={`/gigs/${gig.id}`}>

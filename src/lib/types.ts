@@ -8,7 +8,7 @@ export interface User {
   availability: string;
 }
 
-export type GigCategory = 'On-Campus' | 'Remote' | 'Tutoring' | 'Event Help' | 'Creative';
+export type GigCategory = 'Design' | 'Tech' | 'Photography' | 'Writing' | 'Marketing';
 
 export interface Gig {
   id: string;
