@@ -12,6 +12,9 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { Button } from '../ui/button';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 interface OrderListProps {
   orders: Order[];
@@ -58,7 +61,8 @@ export function OrderList({ orders, listType }: OrderListProps) {
               {listType === 'sale' && <TableHead>Buyer</TableHead>}
               <TableHead>Order Date</TableHead>
               <TableHead>Price</TableHead>
-              <TableHead className="text-right">Status</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -70,10 +74,18 @@ export function OrderList({ orders, listType }: OrderListProps) {
                   {order.createdAt ? format(order.createdAt.toDate(), 'PPP') : 'N/A'}
                 </TableCell>
                 <TableCell>${order.price.toFixed(2)}</TableCell>
-                <TableCell className="text-right">
+                <TableCell>
                   <Badge variant="outline" className={cn("border-0 capitalize", statusColors[order.status])}>
                     {order.status}
                   </Badge>
+                </TableCell>
+                 <TableCell className="text-right">
+                    <Button asChild variant="secondary" size="sm">
+                        <Link href={`/order/${order.id}`}>
+                            Open Order
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
                 </TableCell>
               </TableRow>
             ))}
