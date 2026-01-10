@@ -2,15 +2,14 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { doc, getDoc, getFirestore, collection, addDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, getFirestore } from 'firebase/firestore';
 import { useAuth } from '@/context/AuthContext';
-import { useRouter, notFound } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { DollarSign, Briefcase, ShoppingCart, Loader2 } from 'lucide-react';
+import { DollarSign, Briefcase, Loader2 } from 'lucide-react';
 import type { Gig } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
+import { RequestServiceDialog } from '@/components/gigs/request-service-dialog';
 
 interface GigPageProps {
   params: {
@@ -21,11 +20,8 @@ interface GigPageProps {
 export default function GigPage({ params }: GigPageProps) {
   const [gig, setGig] = useState<Gig | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isOrdering, setIsOrdering] = useState(false);
   const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
   const db = getFirestore();
-  const { toast } = useToast();
 
   useEffect(() => {
     const fetchGig = async () => {
@@ -45,60 +41,6 @@ export default function GigPage({ params }: GigPageProps) {
       fetchGig();
     }
   }, [db, params.id]);
-
-  const handleRequestService = async () => {
-    if (!user) {
-      router.push('/login');
-      return;
-    }
-    if (!gig) return;
-
-    setIsOrdering(true);
-    try {
-      const batch = writeBatch(db);
-      
-      // 1. Create the new order document
-      const orderRef = doc(collection(db, 'orders'));
-      batch.set(orderRef, {
-        gigId: gig.id,
-        buyerId: user.uid,
-        buyerName: user.displayName || 'Anonymous',
-        sellerId: gig.sellerId,
-        title: gig.title,
-        price: gig.price,
-        status: 'pending_approval',
-        createdAt: serverTimestamp(),
-      });
-
-      // 2. Create a notification for the seller
-      const notificationRef = doc(collection(db, 'notifications'));
-      batch.set(notificationRef, {
-          userId: gig.sellerId,
-          type: "new_request",
-          message: `${user.displayName || 'A user'} requested your gig: "${gig.title}"`,
-          orderId: orderRef.id,
-          read: false,
-          createdAt: serverTimestamp()
-      });
-      
-      await batch.commit();
-
-      toast({
-        title: 'Request Sent!',
-        description: 'Your request has been sent to the seller for approval.',
-      });
-      router.push('/my-orders');
-    } catch (error) {
-      console.error('Error requesting service:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to send request. Please try again.',
-      });
-    } finally {
-      setIsOrdering(false);
-    }
-  };
 
   if (loading || authLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -120,21 +62,7 @@ export default function GigPage({ params }: GigPageProps) {
               <CardDescription className="text-lg">{gig.sellerName}</CardDescription>
             </div>
             <div className="flex-shrink-0 w-full sm:w-auto">
-              <Button onClick={handleRequestService} size="lg" className='w-full' disabled={isOrdering || user?.uid === gig.sellerId}>
-                {isOrdering ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Sending Request...
-                  </>
-                ) : user?.uid === gig.sellerId ? (
-                  "This is your gig"
-                ) : (
-                  <>
-                    <ShoppingCart className="mr-2 h-4 w-4" />
-                    Request Service (${gig.price.toFixed(2)})
-                  </>
-                )}
-              </Button>
+              <RequestServiceDialog gig={gig} disabled={user?.uid === gig.sellerId} />
             </div>
           </div>
         </CardHeader>

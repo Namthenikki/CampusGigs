@@ -47,6 +47,7 @@ export interface Order {
   price: number;
   status: OrderStatus;
   createdAt: Timestamp;
+  initialMessage?: string;
 }
 
 export interface Message {

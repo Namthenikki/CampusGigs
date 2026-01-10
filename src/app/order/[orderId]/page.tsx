@@ -4,15 +4,16 @@
 import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter, notFound, useParams } from 'next/navigation';
-import { getFirestore, doc, onSnapshot, updateDoc, collection, addDoc, serverTimestamp, query, orderBy } from 'firebase/firestore';
+import { getFirestore, doc, onSnapshot, updateDoc, collection, addDoc, serverTimestamp, query, orderBy, writeBatch } from 'firebase/firestore';
 import type { Order, Message } from '@/lib/types';
-import { Loader2, Send, Download, CheckCircle, Ban } from 'lucide-react';
+import { Loader2, Send, Download, CheckCircle, Ban, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 
@@ -28,6 +29,7 @@ export default function OrderDetailsPage() {
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +49,6 @@ export default function OrderDetailsPage() {
     const orderUnsubscribe = onSnapshot(orderRef, (docSnap) => {
       if (docSnap.exists()) {
         const orderData = { id: docSnap.id, ...docSnap.data() } as Order;
-        // Security check: ensure user is part of the order
         if (orderData.buyerId !== user.uid && orderData.sellerId !== user.uid) {
             toast({ variant: 'destructive', title: 'Access Denied', description: 'You are not authorized to view this order.' });
             router.push('/my-orders');
@@ -103,6 +104,38 @@ export default function OrderDetailsPage() {
     }
   };
   
+  const handleRequestUpdate = async (newStatus: 'in_progress' | 'rejected') => {
+    if (!order || !user || user.uid !== order.sellerId) return;
+
+    setIsUpdating(true);
+    try {
+        const batch = writeBatch(db);
+        const orderRef = doc(db, 'orders', order.id);
+        batch.update(orderRef, { status: newStatus });
+
+        const notificationRef = doc(collection(db, 'notifications'));
+        batch.set(notificationRef, {
+            userId: order.buyerId,
+            type: "order_update",
+            message: `Your request for "${order.title}" was ${newStatus === 'in_progress' ? 'accepted' : 'declined'} by the seller.`,
+            orderId: order.id,
+            read: false,
+            createdAt: serverTimestamp()
+        });
+
+        await batch.commit();
+        toast({
+            title: `Request ${newStatus === 'in_progress' ? 'Accepted' : 'Declined'}`,
+            description: `The buyer has been notified.`,
+        });
+    } catch (error) {
+        console.error("Error updating order:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not update order status.' });
+    } finally {
+        setIsUpdating(false);
+    }
+  };
+
   const handleMarkAsComplete = async () => {
     if (!order || !user || user.uid !== order.sellerId) return;
 
@@ -115,6 +148,9 @@ export default function OrderDetailsPage() {
         toast({ variant: 'destructive', title: 'Error', description: 'Could not update order status.' });
     }
   };
+
+  const isSeller = user?.uid === order?.sellerId;
+  const isBuyer = user?.uid === order?.buyerId;
   
   if (loading || authLoading) {
     return <div className="flex justify-center items-center h-screen"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
@@ -124,13 +160,10 @@ export default function OrderDetailsPage() {
     return notFound();
   }
 
-  const isSeller = user?.uid === order.sellerId;
-  const isBuyer = user?.uid === order.buyerId;
   const isChatDisabled = order.status !== 'in_progress';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-      {/* Left Column - Order Info */}
       <div className="lg:col-span-1 space-y-6">
         <Card>
           <CardHeader>
@@ -146,7 +179,7 @@ export default function OrderDetailsPage() {
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Status</span>
               <Badge className={cn('capitalize', {
-                  'bg-yellow-400/20 text-yellow-700 border-yellow-400/50': order.status === 'pending' || order.status === 'pending_approval',
+                  'bg-yellow-400/20 text-yellow-700 border-yellow-400/50': order.status === 'pending_approval',
                   'bg-purple-400/20 text-purple-700 border-purple-400/50': order.status === 'in_progress',
                   'bg-green-400/20 text-green-700 border-green-400/50': order.status === 'completed',
                   'bg-red-400/20 text-red-700 border-red-400/50': order.status === 'cancelled' || order.status === 'rejected',
@@ -166,15 +199,53 @@ export default function OrderDetailsPage() {
             )}
           </CardContent>
         </Card>
+        {isBuyer && order.status === 'pending_approval' && (
+            <Alert variant="default" className="bg-blue-50 border-blue-200 text-blue-800">
+                <AlertTitle>Waiting for Approval</AlertTitle>
+                <AlertDescription>The seller has been notified. You can chat with them once they accept your request.</AlertDescription>
+            </Alert>
+        )}
+        {isBuyer && order.status === 'rejected' && (
+             <Alert variant="destructive">
+                <Ban className="h-4 w-4" />
+                <AlertTitle>Request Declined</AlertTitle>
+                <AlertDescription>The seller has declined this request. You can browse for other gigs.</AlertDescription>
+            </Alert>
+        )}
       </div>
 
-      {/* Right Column - Chat */}
       <div className="lg:col-span-2">
         <Card className="h-full flex flex-col">
             <CardHeader>
                 <CardTitle className="font-headline">Conversation</CardTitle>
                 <CardDescription>Chat with {isSeller ? order.buyerName : 'the seller'}</CardDescription>
             </CardHeader>
+
+            {isSeller && order.status === 'pending_approval' && (
+                 <div className="p-4 border-b">
+                    <Card className="bg-muted/30">
+                        <CardHeader>
+                            <CardTitle className="text-lg">New Request from {order.buyerName}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <p className="text-sm text-muted-foreground italic p-3 border-l-4">
+                                "{order.initialMessage}"
+                            </p>
+                            <div className="flex gap-2 justify-end">
+                                <Button variant="destructive" onClick={() => handleRequestUpdate('rejected')} disabled={isUpdating}>
+                                    {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <ThumbsDown className="mr-2 h-4 w-4"/>}
+                                    Decline
+                                </Button>
+                                <Button className="bg-green-600 hover:bg-green-700" onClick={() => handleRequestUpdate('in_progress')} disabled={isUpdating}>
+                                     {isUpdating ? <Loader2 className="h-4 w-4 animate-spin"/> : <ThumbsUp className="mr-2 h-4 w-4"/>}
+                                    Accept Order
+                                </Button>
+                            </div>
+                        </CardContent>
+                    </Card>
+                 </div>
+            )}
+            
             <CardContent className="flex-1 overflow-y-auto p-4 pr-2 space-y-4 bg-muted/20">
                 {messages.length > 0 ? (
                     messages.map(msg => (
@@ -194,7 +265,7 @@ export default function OrderDetailsPage() {
                     ))
                 ) : (
                     <div className="text-center text-muted-foreground py-8">
-                      {order.status === 'pending_approval' && 'Wait for the seller to approve the request to start chatting.'}
+                      {order.status === 'pending_approval' && 'Once you accept the request, you can start chatting with the buyer.'}
                       {order.status === 'in_progress' && 'Start the conversation!'}
                       {order.status === 'rejected' && 'This request was declined.'}
                     </div>
