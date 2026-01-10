@@ -1,9 +1,10 @@
+
 import Link from 'next/link';
 import type { Gig } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, ArrowRight } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface GigCardProps {
@@ -15,7 +16,9 @@ export function GigCard({ gig }: GigCardProps) {
     <Card className="flex flex-col h-full hover:shadow-lg transition-shadow duration-300 bg-card">
       <CardHeader>
         <div className="flex justify-between items-start gap-4">
-          <CardTitle className="font-headline text-lg">{gig.title}</CardTitle>
+          <Link href={`/gigs/${gig.id}`} className="hover:underline">
+            <CardTitle className="font-headline text-lg">{gig.title}</CardTitle>
+          </Link>
           <Badge variant="secondary">{gig.category}</Badge>
         </div>
       </CardHeader>
@@ -36,10 +39,11 @@ export function GigCard({ gig }: GigCardProps) {
             </Avatar>
             <span className="text-sm font-medium">{gig.sellerName}</span>
         </div>
-        <Button asChild variant="default" size="sm">
-          <a href={`mailto:${gig.sellerEmail}`}>
-            Contact Seller
-          </a>
+        <Button asChild variant="secondary" size="sm">
+          <Link href={`/gigs/${gig.id}`}>
+            View Details
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
         </Button>
       </CardFooter>
     </Card>

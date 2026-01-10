@@ -1,7 +1,8 @@
+
 "use client";
 
 import Link from 'next/link';
-import { Briefcase, User, LogOut, PlusCircle, LogIn } from 'lucide-react';
+import { Briefcase, User, LogOut, PlusCircle, LogIn, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -25,9 +26,9 @@ export function Header() {
     router.push('/');
   };
 
-  const handlePostGigClick = () => {
+  const handleProtectedLink = (path: string) => {
     if (user) {
-      router.push('/gigs/post');
+      router.push(path);
     } else {
       router.push('/login');
     }
@@ -44,15 +45,20 @@ export function Header() {
           <Button variant="ghost" asChild>
             <Link href="/">All Gigs</Link>
           </Button>
-          <Button variant="ghost" onClick={handlePostGigClick}>Post a Gig</Button>
+          <Button variant="ghost" onClick={() => handleProtectedLink('/gigs/post')}>Post a Gig</Button>
           {user && (
-            <Button variant="ghost" asChild>
-              <Link href="/profile">My Profile</Link>
-            </Button>
+            <>
+                <Button variant="ghost" asChild>
+                  <Link href="/my-orders">My Orders</Link>
+                </Button>
+                <Button variant="ghost" asChild>
+                  <Link href="/profile">My Profile</Link>
+                </Button>
+            </>
           )}
         </nav>
         <div className="flex items-center gap-2">
-          <Button onClick={handlePostGigClick} className="hidden sm:flex" variant="outline">
+          <Button onClick={() => handleProtectedLink('/gigs/post')} className="hidden sm:flex" variant="outline">
               <PlusCircle className="mr-2 h-4 w-4" />
               Post a Gig
           </Button>
@@ -85,10 +91,16 @@ export function Header() {
                       All Gigs
                    </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={handlePostGigClick} className="md:hidden cursor-pointer">
+                <DropdownMenuItem onClick={() => handleProtectedLink('/gigs/post')} className="md:hidden cursor-pointer">
                    <div className="flex items-center">
                      Post a Gig
                    </div>
+                </DropdownMenuItem>
+                 <DropdownMenuItem asChild className="cursor-pointer">
+                  <Link href="/my-orders">
+                    <ShoppingCart className="mr-2 h-4 w-4" />
+                    My Orders
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="cursor-pointer">
                   <Link href="/profile">

@@ -1,3 +1,4 @@
+
 import type { Timestamp } from 'firebase/firestore';
 
 export interface User {
@@ -31,4 +32,19 @@ export interface Application {
   gigTitle: string;
   submittedAt: Date;
   status: 'Submitted' | 'Viewed' | 'Accepted' | 'Rejected';
+}
+
+export type OrderStatus = 'pending' | 'completed' | 'cancelled';
+
+
+export interface Order {
+  id: string;
+  gigId: string;
+  buyerId: string;
+  buyerName: string;
+  sellerId: string;
+  title: string;
+  price: number;
+  status: OrderStatus;
+  createdAt: Timestamp;
 }
