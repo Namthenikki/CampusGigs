@@ -1,3 +1,5 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export interface User {
   id: string;
   name: string;
@@ -8,17 +10,19 @@ export interface User {
   availability: string;
 }
 
-export type GigCategory = 'Design' | 'Tech' | 'Photography' | 'Writing' | 'Marketing';
+export type GigCategory = 'Design' | 'Tech' | 'Photography' | 'Writing' | 'Marketing' | 'Academic' | 'Errands' | 'Creative';
 
 export interface Gig {
   id: string;
   title: string;
   description: string;
   category: GigCategory;
-  payRate: number;
-  payType: 'hourly' | 'fixed';
-  contact: string;
-  companyName: string;
+  price: number;
+  sellerId: string;
+  sellerName: string;
+  sellerEmail: string;
+  sellerPhoto?: string;
+  createdAt: Timestamp;
 }
 
 export interface Application {

@@ -25,6 +25,14 @@ export function Header() {
     router.push('/');
   };
 
+  const handlePostGigClick = () => {
+    if (user) {
+      router.push('/gigs/post');
+    } else {
+      router.push('/login');
+    }
+  };
+
   return (
     <header className="bg-card shadow-sm sticky top-0 z-40">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
@@ -36,9 +44,7 @@ export function Header() {
           <Button variant="ghost" asChild>
             <Link href="/">All Gigs</Link>
           </Button>
-          <Button variant="ghost" asChild>
-            <Link href="/gigs/post">Post a Gig</Link>
-          </Button>
+          <Button variant="ghost" onClick={handlePostGigClick}>Post a Gig</Button>
           {user && (
             <Button variant="ghost" asChild>
               <Link href="/profile">My Profile</Link>
@@ -46,11 +52,9 @@ export function Header() {
           )}
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild className="hidden sm:flex" variant="outline">
-            <Link href="/gigs/post">
+          <Button onClick={handlePostGigClick} className="hidden sm:flex" variant="outline">
               <PlusCircle className="mr-2 h-4 w-4" />
               Post a Gig
-            </Link>
           </Button>
           {loading ? (
              <Avatar className="h-10 w-10 border-2 border-primary/50">
@@ -81,10 +85,10 @@ export function Header() {
                       All Gigs
                    </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="md:hidden cursor-pointer">
-                   <Link href="/gigs/post">
-                      Post a Gig
-                   </Link>
+                <DropdownMenuItem onClick={handlePostGigClick} className="md:hidden cursor-pointer">
+                   <div className="flex items-center">
+                     Post a Gig
+                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="cursor-pointer">
                   <Link href="/profile">

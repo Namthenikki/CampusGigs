@@ -1,14 +1,41 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { GigFilters } from '@/components/gigs/gig-filters';
 import { GigList } from '@/components/gigs/gig-list';
 import { RecommendedGigs } from '@/components/gigs/recommended-gigs';
-import { gigs as allGigs, gigCategories } from '@/lib/data';
+import { gigCategories } from '@/lib/data';
 import type { Gig } from '@/lib/types';
+import { collection, getDocs, getFirestore, query, orderBy } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Loader2 } from 'lucide-react';
 
 export default function Home() {
-  const [filteredGigs, setFilteredGigs] = useState<Gig[]>(allGigs);
+  const [allGigs, setAllGigs] = useState<Gig[]>([]);
+  const [filteredGigs, setFilteredGigs] = useState<Gig[]>([]);
+  const [loading, setLoading] = useState(true);
+  const db = getFirestore();
+
+  useEffect(() => {
+    const fetchGigs = async () => {
+      setLoading(true);
+      try {
+        const gigsCollection = collection(db, 'gigs');
+        const q = query(gigsCollection, orderBy('createdAt', 'desc'));
+        const querySnapshot = await getDocs(q);
+        const gigsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Gig));
+        setAllGigs(gigsData);
+        setFilteredGigs(gigsData);
+      } catch (error) {
+        console.error("Error fetching gigs: ", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchGigs();
+  }, [db]);
+
 
   const handleFilterChange = (filters: { searchTerm: string; category: string }) => {
     let newGigs = allGigs;
@@ -37,13 +64,19 @@ export default function Home() {
       </section>
 
       <section>
-        <RecommendedGigs />
+        <RecommendedGigs gigs={allGigs.slice(0, 5)} loading={loading} />
       </section>
 
       <section className="space-y-8">
         <h2 className="text-3xl font-bold font-headline">All Gigs</h2>
         <GigFilters categories={gigCategories} onFilterChange={handleFilterChange} />
-        <GigList gigs={filteredGigs} />
+        {loading ? (
+           <div className="flex justify-center items-center h-64">
+             <Loader2 className="h-8 w-8 animate-spin text-primary" />
+           </div>
+        ) : (
+          <GigList gigs={filteredGigs} />
+        )}
       </section>
     </div>
   );

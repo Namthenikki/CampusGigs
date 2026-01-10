@@ -26,7 +26,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Send, Loader2 } from 'lucide-react';
-import type { Gig } from '@/lib/types';
 
 const applicationSchema = z.object({
   coverLetter: z.string().min(10, "Cover letter must be at least 10 characters.").max(1000, "Cover letter is too long."),
@@ -34,10 +33,11 @@ const applicationSchema = z.object({
 });
 
 interface GigApplicationDialogProps {
-  gig: Gig;
+  gigId: string;
+  gigTitle: string;
 }
 
-export function GigApplicationDialog({ gig }: GigApplicationDialogProps) {
+export function GigApplicationDialog({ gigId, gigTitle }: GigApplicationDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -55,11 +55,11 @@ export function GigApplicationDialog({ gig }: GigApplicationDialogProps) {
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1500));
     
-    console.log(values);
+    console.log({ ...values, gigId });
     
     toast({
       title: "Application Submitted!",
-      description: `Your application for "${gig.title}" has been sent.`,
+      description: `Your application for "${gigTitle}" has been sent.`,
     });
     
     setIsSubmitting(false);
@@ -76,7 +76,7 @@ export function GigApplicationDialog({ gig }: GigApplicationDialogProps) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="font-headline text-2xl">Apply for {gig.title}</DialogTitle>
+          <DialogTitle className="font-headline text-2xl">Apply for {gigTitle}</DialogTitle>
           <DialogDescription>
             Submit your application. The hiring team will contact you via your student email.
           </DialogDescription>

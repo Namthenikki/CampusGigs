@@ -1,7 +1,7 @@
 import { gigs } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { DollarSign, Briefcase, Tag } from 'lucide-react';
+import { DollarSign, Briefcase } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { GigApplicationDialog } from '@/components/gigs/gig-application-dialog';
 
@@ -12,7 +12,18 @@ interface GigPageProps {
 }
 
 export default function GigPage({ params }: GigPageProps) {
-  const gig = gigs.find((g) => g.id === params.id);
+    // This is using mock data. In a real app, you would fetch this from Firestore.
+  const gig = {
+      id: '1',
+      title: 'I will design your club poster',
+      description: 'Professional and eye-catching posters for your campus club or event. I will work with you to create a design that stands out and gets noticed. Fast turnaround and unlimited revisions.',
+      category: 'Design' as const,
+      price: 50.00,
+      sellerId: 'seller-1',
+      sellerName: 'Jane Doe',
+      sellerEmail: 'jane@campus.edu',
+  };
+
 
   if (!gig) {
     notFound();
@@ -26,10 +37,10 @@ export default function GigPage({ params }: GigPageProps) {
                 <div>
                     <Badge variant="secondary" className="mb-2">{gig.category}</Badge>
                     <CardTitle className="text-3xl font-headline">{gig.title}</CardTitle>
-                    <CardDescription className="text-lg">{gig.companyName}</CardDescription>
+                    <CardDescription className="text-lg">{gig.sellerName}</CardDescription>
                 </div>
                 <div className="flex-shrink-0">
-                    <GigApplicationDialog gig={gig} />
+                    <GigApplicationDialog gigId={gig.id} gigTitle={gig.title} />
                 </div>
             </div>
         </CardHeader>
@@ -41,7 +52,7 @@ export default function GigPage({ params }: GigPageProps) {
               </div>
               <div>
                 <p className="text-muted-foreground">Pricing</p>
-                <p className="font-semibold text-lg">Starting at ${gig.payRate.toFixed(2)}</p>
+                <p className="font-semibold text-lg">Starting at ${gig.price.toFixed(2)}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 p-4 bg-secondary/50 rounded-lg">
@@ -50,7 +61,7 @@ export default function GigPage({ params }: GigPageProps) {
               </div>
               <div>
                 <p className="text-muted-foreground">Contact</p>
-                <p className="font-semibold text-lg">{gig.contact}</p>
+                <p className="font-semibold text-lg">{gig.sellerEmail}</p>
               </div>
             </div>
           </div>
