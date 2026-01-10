@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-avatar",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjgwMDU1OTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "gig-placeholder-1",
+      "description": "Placeholder for a gig image",
+      "imageUrl": "https://images.unsplash.com/photo-1647085872300-ab33293ea028?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3b3JrJTIwc3R1ZHl8ZW58MHx8fHwxNzY4MDYwNDg3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "work study"
+    },
+    {
+      "id": "gig-placeholder-2",
+      "description": "Placeholder for a gig image",
+      "imageUrl": "https://images.unsplash.com/photo-1588580000645-4562a6d2c839?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxsaWJyYXJ5JTIwYm9va3N8ZW58MHx8fHwxNzY3OTY3MzgzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "library books"
+    },
+    {
+      "id": "gig-placeholder-3",
+      "description": "Placeholder for a gig image",
+      "imageUrl": "https://images.unsplash.com/photo-1762698070244-731ae64e5ff6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxldmVudCUyMHNldHVwfGVufDB8fHx8MTc2ODA2MDQ4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "event setup"
+    }
+  ]
 }
