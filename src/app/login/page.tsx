@@ -31,8 +31,10 @@ export default function LoginPage() {
   const handleSignIn = async () => {
     try {
       await signInWithPopup(auth, googleAuthProvider);
-    } catch (error) {
-      console.error("Error signing in with Google", error);
+      console.log("Login Success!");
+    } catch (error: any) {
+      console.error("LOGIN FAILED:", error.code, error.message);
+      alert("Login Failed: " + error.message);
     }
   };
 
