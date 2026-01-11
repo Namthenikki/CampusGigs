@@ -92,7 +92,7 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
       experience: user.experience?.map(exp => ({ value: exp })) || [],
       avatarFile: undefined,
     });
-  }, [user, open]);
+  }, [user, open, form]);
 
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
