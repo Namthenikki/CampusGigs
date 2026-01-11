@@ -1,0 +1,119 @@
+/**
+ * Core Philosophy:
+ * This ruleset enforces a hybrid security model designed for a campus gig platform.
+ * It combines strict user-ownership for private data with a public-read model for shared content.
+ * The primary goal is to protect user privacy while allowing for public discovery of gigs.
+ *
+ * Data Structure:
+ * The data is organized into three distinct top-level collections:
+ * 1. /users/{userId}: Stores private user profile information. The document ID matches the user's Firebase Auth UID.
+ * 2. /gigs/{gigId}: A public collection of all available gigs.
+ * 3. /applications/{applicationId}: A private collection of all applications submitted by users for gigs.
+ *
+ * Key Security Decisions:
+ * - User Profiles are Private: A user can only access their own profile document. Listing all users is explicitly disallowed to protect privacy.
+ * - Gigs are Publicly Readable: Anyone, including unauthenticated users, can read and list gigs to encourage discovery. However, only the original poster can create, modify, or delete a gig.
+ * - Applications are Private: Only the user who submitted an application can view, update, or delete it. Listing all applications is disallowed to prevent data leakage.
+ * - Default Deny: Any operation not explicitly granted is denied.
+ *
+ * Denormalization for Authorization:
+ * To create simple, fast, and scalable security rules, this ruleset relies on denormalized data fields for authorization checks, avoiding slow and costly `get()` calls.
+ * - Gigs (`/gigs/{gigId}`): Each gig document contains a `posterId` field, which is a copy of the creator's UID. This allows rules to verify ownership directly on the gig document without needing to look up other data.
+ * - Applications (`/applications/{applicationId}`): Each application document contains a `userId` field (the applicant's UID). This allows rules to grant access exclusively to the applicant.
+ *
+ * Structural Segregation:
+ * The ruleset leverages separate collections for data with different access patterns. Private user data is nested under a path tied to the user's ID (`/users/{userId}`), while public-read data (`/gigs`) exists in its own top-level collection. This separation simplifies rules and makes list operations more secure and performant.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if a document exists and if the current user is the owner.
+     * Used for secure update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+
+    // ------------------------------------------------------------------------
+    // User Profiles
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to user profile documents. A user's profile is private and can only be accessed by that user.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document: `auth.uid == 'user_abc'`, `create /users/user_abc`
+     * @deny (get) A user trying to read another user's profile: `auth.uid == 'user_xyz'`, `get /users/user_abc`
+     * @principle Restricts access to a user's own data tree and prevents enumeration of all users.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && resource != null && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId) && resource != null;
+    }
+
+
+    // ------------------------------------------------------------------------
+    // Gigs
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to gig postings. Gigs are public for anyone to read, but can only be written by the original poster.
+     * @path /gigs/{gigId}
+     * @allow (get) Any user, signed in or not, reading a specific gig document.
+     * @deny (update) A user trying to update a gig they did not post: `auth.uid == 'user_xyz'`, `update /gigs/gig_123` (where `gig_123.posterId == 'user_abc'`).
+     * @principle Implements a "Public Read with Owner-Only Writes" pattern using a denormalized `posterId` field.
+     */
+    match /gigs/{gigId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.posterId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.posterId) && request.resource.data.posterId == resource.data.posterId;
+      allow delete: if isExistingOwner(resource.data.posterId);
+    }
+
+
+    // ------------------------------------------------------------------------
+    // Applications
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to gig applications. Applications are strictly private to the user who created them.
+     * @path /applications/{applicationId}
+     * @allow (get) An applicant reading their own application: `auth.uid == 'user_abc'`, `get /applications/app_123` (where `app_123.userId == 'user_abc'`).
+     * @deny (get) Another user trying to read someone else's application: `auth.uid == 'user_xyz'`, `get /applications/app_123`
+     * @deny (list) Any user trying to list all applications, which would be a major privacy violation.
+     * @principle Enforces strict document ownership based on the denormalized `userId` field to protect sensitive application data.
+     */
+    match /applications/{applicationId} {
+      allow get: if isOwner(resource.data.userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId && request.resource.data.gigId == resource.data.gigId;
+      allow delete: if isExistingOwner(resource.data.userId);
+    }
+  }
+}

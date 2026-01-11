@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a student's profile on the Campus Gigs platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "skills": {
+          "type": "array",
+          "description": "An array of skills possessed by the user.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "experience": {
+          "type": "string",
+          "description": "A description of the user's experience."
+        },
+        "availability": {
+          "type": "string",
+          "description": "The user's availability for gigs."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
+    },
+    "Gig": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Gig",
+      "type": "object",
+      "description": "Represents a gig posting on the Campus Gigs platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Gig entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the gig."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the gig."
+        },
+        "payRate": {
+          "type": "number",
+          "description": "The pay rate for the gig."
+        },
+        "contactInformation": {
+          "type": "string",
+          "description": "Contact information for the gig poster."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the gig (e.g., tutoring, web development)."
+        },
+        "posterId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Gig)"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "payRate",
+        "contactInformation",
+        "category",
+        "posterId"
+      ]
+    },
+    "Application": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Application",
+      "type": "object",
+      "description": "Represents a student's application for a gig.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Application entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Application)"
+        },
+        "gigId": {
+          "type": "string",
+          "description": "Reference to Gig. (Relationship: Gig 1:N Application)"
+        },
+        "coverLetter": {
+          "type": "string",
+          "description": "The cover letter submitted with the application."
+        },
+        "resumeUrl": {
+          "type": "string",
+          "description": "URL of the resume uploaded by the user.",
+          "format": "uri"
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "Date and time when the application was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "gigId",
+        "submissionDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/profile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. Uses path-based ownership. The `userId` parameter corresponds to the Firebase Auth UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gigs/{gigId}",
+        "definition": {
+          "entityName": "Gig",
+          "schema": {
+            "$ref": "#/backend/entities/Gig"
+          },
+          "description": "Stores gig postings. Includes denormalized `posterId` for authorization independence.",
+          "params": [
+            {
+              "name": "gigId",
+              "description": "Unique identifier for the gig."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/applications/{applicationId}",
+        "definition": {
+          "entityName": "Application",
+          "schema": {
+            "$ref": "#/backend/entities/Application"
+          },
+          "description": "Stores applications for gigs.  Includes `userId` and `gigId` for relationship mapping. `userId` field used to verify authorization for the user applying. `gigId` field is available to use for security rule checking against the gig posting.",
+          "params": [
+            {
+              "name": "applicationId",
+              "description": "Unique identifier for the application."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure security, scalability, and debuggability, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. User profiles, gigs, and applications are stored in separate collections, promoting structural segregation and simplifying security rules. Path-based ownership is employed for user profiles and their associated gigs and applications to streamline authorization.\n\nAuthorization Independence is achieved through denormalization.  Specifically, the `posterId` field on the `Gig` entity serves this purpose. Instead of requiring a `get()` call to the user's profile to check ownership when creating or modifying a gig, the `posterId` is directly available on the `Gig` document.  Similarly, `userId` is on the application object.\n\nThe structure supports QAPs by segregating data based on access needs. For instance, user profiles are stored in `/users/{userId}/profile`, providing a clear path-based ownership model for private data. Listing gigs is supported without filtering, as only gig data is stored in the `/gigs` collection, and access control is enforced during reads based on the user's role and gig ownership."
+  }
+}
