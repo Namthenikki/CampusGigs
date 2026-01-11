@@ -58,10 +58,8 @@ export function GigPostForm() {
 
     setIsGenerating(true);
     
-    // 1. WE USE THE VERIFIED KEY (The one that you enabled manually)
-    const API_KEY = "AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE"; 
+    const API_KEY = "AIzaSyDmGkr_WsT0ZqgfvmNW_bZWJJVOHDFj5Ig"; 
     
-    // 2. WE USE THE 'gemini-pro' MODEL (The most compatible version)
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`;
 
     try {
@@ -78,7 +76,6 @@ export function GigPostForm() {
       const data = await response.json();
 
       if (data.error) {
-         // If this fails, the error message will be specific
          throw new Error(data.error.message);
       }
 
