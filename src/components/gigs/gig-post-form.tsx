@@ -58,14 +58,14 @@ export function GigPostForm() {
 
     setIsGenerating(true);
     
-    // We will try these models in order until one works
-    const modelsToTry = ["gemini-1.5-flash", "gemini-pro", "gemini-1.0-pro"];
+    // Using the key you requested
     const API_KEY = "AIzaSyBYwpCIrY746Y_DQ-OhqG0cEwXJ75sLvDk"; 
+    const modelsToTry = ["gemini-1.5-flash", "gemini-pro"];
 
     try {
       for (const modelName of modelsToTry) {
-        
         try {
+          console.log(`Trying model: ${modelName}`);
           const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
           
           const response = await fetch(
@@ -73,33 +73,38 @@ export function GigPostForm() {
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }]
-              })
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             }
           );
 
           const data = await response.json();
 
-          if (data.error) throw new Error(data.error.message);
+          if (data.error) {
+            console.warn(`Model ${modelName} error:`, data.error.message);
+            // If the error says "API not enabled", we stop immediately to tell the user
+            if (data.error.message.includes("not enabled")) {
+                throw new Error("API is NOT ENABLED for this key. Please go to Google Cloud Console and enable 'Generative Language API'.");
+            }
+            continue; // Try next model
+          }
 
-          // If we get here, it worked!
           if (data.candidates && data.candidates[0]) {
              const text = data.candidates[0].content.parts[0].text;
              form.setValue("description", text);
-             return; // Success! Exit the function.
+             return; // Success!
           }
 
-        } catch (innerError) {
-          console.warn(`Model ${modelName} failed. Retrying...`);
+        } catch (innerError: any) {
+           // If it's the specific "Not Enabled" error, stop the loop and alert the user
+           if (innerError.message.includes("NOT ENABLED")) throw innerError;
         }
       }
       
-      throw new Error("All AI models failed. Please check the API Key.");
+      throw new Error("All models failed. Check console for details.");
 
     } catch (error: any) {
       console.error("Final AI Error:", error);
-      alert("AI Failed: " + error.message);
+      alert(error.message);
     } finally {
       setIsGenerating(false);
     }
