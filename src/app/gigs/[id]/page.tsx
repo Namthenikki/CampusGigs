@@ -70,11 +70,11 @@ export default function GigPage({ params }: GigPageProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
             <div className="flex items-center gap-3 p-4 bg-secondary/50 rounded-lg">
               <div className="p-2 bg-primary/10 rounded-md">
-                <DollarSign className="h-6 w-6 text-primary" />
+                <p className="font-bold text-lg text-primary">₹</p>
               </div>
               <div>
                 <p className="text-muted-foreground">Pricing</p>
-                <p className="font-semibold text-lg">Starting at ${gig.price.toFixed(2)}</p>
+                <p className="font-semibold text-lg">Starting at ₹{gig.price.toFixed(2)}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 p-4 bg-secondary/50 rounded-lg">

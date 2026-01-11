@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { getFirestore, collection, query, where, getDocs } from 'firebase/firestore';
 import type { Order } from '@/lib/types';
-import { Loader2, ShoppingCart, DollarSign, Check, X } from 'lucide-react';
+import { Loader2, ShoppingCart, Check, X } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { OrderList } from '@/components/orders/order-list';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -119,7 +119,7 @@ export default function MyOrdersPage() {
             Purchased Gigs
           </TabsTrigger>
           <TabsTrigger value="sales">
-            <DollarSign className="mr-2 h-4 w-4" />
+            <span className="mr-2">₹</span>
             Sales Dashboard
           </TabsTrigger>
         </TabsList>
@@ -139,7 +139,7 @@ export default function MyOrdersPage() {
                             <div key={order.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 border rounded-lg">
                                 <div>
                                     <p className="font-semibold">{order.title}</p>
-                                    <p className="text-sm text-muted-foreground">From: {order.buyerName} - ${order.price.toFixed(2)}</p>
+                                    <p className="text-sm text-muted-foreground">From: {order.buyerName} - ₹{order.price.toFixed(2)}</p>
                                 </div>
                                 <div className="flex gap-2 flex-shrink-0">
                                     <Button size="sm" onClick={() => handleUpdateRequest(order.id, 'in_progress')}>

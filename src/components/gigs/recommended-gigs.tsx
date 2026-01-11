@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Badge } from '@/components/ui/badge';
@@ -65,7 +66,7 @@ export function RecommendedGigs({ gigs, loading }: RecommendedGigsProps) {
                     </p>
                     <div className='flex justify-between items-center'>
                         <div className="font-semibold text-primary">
-                            ${gig.price.toFixed(2)}
+                            ₹{gig.price.toFixed(2)}
                         </div>
                         <Button asChild size="sm" variant="secondary">
                             <a href={`mailto:${gig.sellerEmail}`}>

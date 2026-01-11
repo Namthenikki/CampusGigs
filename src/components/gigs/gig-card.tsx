@@ -4,7 +4,7 @@ import type { Gig } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DollarSign, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface GigCardProps {
@@ -27,8 +27,8 @@ export function GigCard({ gig }: GigCardProps) {
           {gig.description}
         </p>
          <div className="flex items-center gap-2 font-semibold text-primary">
-          <DollarSign className="h-5 w-5" />
-          <span>Starting at ${gig.price.toFixed(2)}</span>
+          <span>₹</span>
+          <span>Starting at {gig.price.toFixed(2)}</span>
         </div>
       </CardContent>
       <CardFooter className="flex justify-between items-center border-t pt-4">
