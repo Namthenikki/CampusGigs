@@ -1,9 +1,13 @@
+
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, User } from 'firebase/auth';
 import { firebaseConfig } from '@/firebase/config';
+
+// DEPRECATED: This file is deprecated in favor of src/firebase/provider.tsx
+// The AuthProvider is no longer used and will be removed in a future update.
 
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
@@ -43,3 +47,5 @@ export const useAuth = () => useContext(AuthContext);
 
 export const getFirebaseAuth = () => auth;
 export const googleAuthProvider = new GoogleAuthProvider();
+
+    
