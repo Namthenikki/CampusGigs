@@ -4,7 +4,6 @@ import type { Timestamp } from 'firebase/firestore';
 export interface User {
   id: string;
   name: string;
-  avatarUrl?: string;
   email: string;
   skills: string[];
   experience: string[];
@@ -22,7 +21,6 @@ export interface Gig {
   sellerId: string;
   sellerName: string;
   sellerEmail: string;
-  sellerPhoto?: string;
   createdAt: Timestamp;
 }
 
@@ -42,10 +40,8 @@ export interface Order {
   gigId: string;
   buyerId: string;
   buyerName: string;
-  buyerPhoto?: string;
   sellerId: string;
   sellerName: string;
-  sellerPhoto?: string;
   title: string;
   price: number;
   status: OrderStatus;

@@ -63,7 +63,7 @@ export function RequestServiceDialog({ gig, disabled }: RequestServiceDialogProp
     form.control.disabled = true;
 
     try {
-      // Fetch the buyer's profile to get their name and photo
+      // Fetch the buyer's profile to get their name
       const userProfileRef = doc(db, 'users', user.uid);
       const userProfileSnap = await getDoc(userProfileRef);
       const userProfile = userProfileSnap.data();
@@ -75,10 +75,8 @@ export function RequestServiceDialog({ gig, disabled }: RequestServiceDialogProp
         gigId: gig.id,
         buyerId: user.uid,
         buyerName: userProfile?.name || 'New User',
-        buyerPhoto: userProfile?.avatarUrl || null,
         sellerId: gig.sellerId,
         sellerName: gig.sellerName,
-        sellerPhoto: gig.sellerPhoto || null,
         title: gig.title,
         price: gig.price,
         status: 'pending_approval',

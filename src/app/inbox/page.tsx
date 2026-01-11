@@ -101,13 +101,11 @@ export default function InboxPage() {
               {conversations.map(order => {
                 const isSeller = user?.uid === order.sellerId;
                 const otherPartyName = isSeller ? order.buyerName : order.sellerName;
-                const otherPartyPhoto = isSeller ? order.buyerPhoto : order.sellerPhoto;
 
                 return (
                   <Link href={`/order/${order.id}`} key={order.id} className="block hover:bg-muted/50 transition-colors">
                     <div className="flex items-center gap-4 p-4">
                       <Avatar className="h-12 w-12 border">
-                        <AvatarImage src={otherPartyPhoto || undefined} alt={otherPartyName} />
                         <AvatarFallback>{otherPartyName?.charAt(0).toUpperCase() ?? '?'}</AvatarFallback>
                       </Avatar>
                       <div className="flex-1">

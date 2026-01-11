@@ -150,7 +150,6 @@ export function GigPostForm({ gig, onFormSubmit }: GigPostFormProps) {
             sellerId: user.uid,
             sellerName: userProfile?.name || user.email, // Use profile name, fallback to email
             sellerEmail: user.email,
-            sellerPhoto: userProfile?.avatarUrl || null, // Use profile photo
             createdAt: serverTimestamp(),
         });
         toast({

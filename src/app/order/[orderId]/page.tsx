@@ -291,7 +291,6 @@ export default function OrderDetailsPage() {
                         <div key={msg.id} className={cn("flex items-end gap-2", msg.senderId === user?.uid ? "justify-end" : "justify-start")}>
                             {msg.senderId !== user?.uid && (
                                 <Avatar className="h-8 w-8">
-                                     <AvatarImage src={isSeller ? order.buyerPhoto || undefined : order.sellerPhoto || undefined} />
                                     <AvatarFallback>{msg.senderName?.charAt(0).toUpperCase() ?? '?'}</AvatarFallback>
                                 </Avatar>
                             )}

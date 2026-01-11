@@ -51,7 +51,6 @@ export default function SignUpPage() {
         skills: [],
         experience: [],
         availability: "",
-        avatarUrl: newUser.photoURL || `https://picsum.photos/seed/${newUser.uid}/100/100`,
       });
 
       // 2. Create welcome notification
