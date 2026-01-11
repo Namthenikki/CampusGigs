@@ -24,7 +24,6 @@ import { useState } from "react";
 import { Loader2, PlusCircle, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const gigSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100),
@@ -53,41 +52,47 @@ export function GigPostForm() {
   const handleAIWrite = async () => {
     const title = form.getValues("title");
     if (!title) {
-      alert("Please write a title first.");
+      alert("Please enter a title first!");
       return;
     }
 
     setIsGenerating(true);
-    let success = false;
-    const modelsToTry = ["gemini-1.5-flash", "gemini-pro", "gemini-1.0-pro"];
-    const genAI = new GoogleGenerativeAI("AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE");
+    try {
+      // Using the specific key you requested
+      const API_KEY = "AIzaSyDmGkr_WsT0ZqgfvmNW_bZWJJVOHDFj5Ig";
+      const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
+      
+      // Direct call to Google - bypassing the library
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        }
+      );
 
-    for (const modelName of modelsToTry) {
-      try {
-        console.log(`Trying model: ${modelName}`);
-        const model = genAI.getGenerativeModel({ model: modelName });
-        const prompt = `Write a professional, 2-sentence description for a student service titled: "${title}"`;
-        const result = await model.generateContent(prompt);
-        const text = result.response.text();
-        form.setValue("description", text);
-        success = true;
-        break; // Exit loop on success
-      } catch (error) {
-        console.warn(`Model ${modelName} failed:`, error);
-        // Continue to the next model
+      const data = await response.json();
+      
+      if (data.error) {
+         // If this key fails, we will see the specific error message here
+         throw new Error(data.error.message);
       }
-    }
 
-    setIsGenerating(false);
+      if (data.candidates && data.candidates[0]) {
+          const text = data.candidates[0].content.parts[0].text;
+          form.setValue("description", text);
+      }
 
-    if (!success) {
-        toast({
-            variant: "destructive",
-            title: "AI Generation Failed",
-            description: "AI is warming up. Please wait 1 minute and try again.",
-        });
+    } catch (error: any) {
+      console.error("AI Error:", error);
+      alert("AI Failed: " + error.message);
+    } finally {
+      setIsGenerating(false);
     }
-  };
+};
 
   async function onSubmit(values: z.infer<typeof gigSchema>) {
     if (!user) {
