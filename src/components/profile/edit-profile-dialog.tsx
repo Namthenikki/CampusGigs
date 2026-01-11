@@ -29,7 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, PlusCircle, Trash2, Upload } from "lucide-react";
 import type { User } from '@/lib/types';
 import { getFirestore, doc, updateDoc } from "firebase/firestore";
-import { useAuth, useStorage } from "@/firebase";
+import { useUser, useStorage } from "@/firebase";
 import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
@@ -56,7 +56,7 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
   const { toast } = useToast();
   const db = getFirestore();
   const storage = useStorage();
-  const { user: authUser } = useAuth();
+  const { user: authUser } = useUser();
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -84,14 +84,18 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
   });
   
   useEffect(() => {
-    setPreviewUrl(user.avatarUrl || null);
-    form.reset({
-      name: user.name || "",
-      availability: user.availability || "",
-      skills: user.skills?.map(skill => ({ value: skill })) || [],
-      experience: user.experience?.map(exp => ({ value: exp })) || [],
-      avatarFile: undefined,
-    });
+    // This effect runs when the `user` prop changes or when the dialog `open` state changes.
+    // It ensures the form is reset with the latest user data whenever the dialog is opened.
+    if (open) {
+      setPreviewUrl(user.avatarUrl || null);
+      form.reset({
+        name: user.name || "",
+        availability: user.availability || "",
+        skills: user.skills?.map(skill => ({ value: skill })) || [],
+        experience: user.experience?.map(exp => ({ value: exp })) || [],
+        avatarFile: undefined, // Clear any previously selected file
+      });
+    }
   }, [user, open, form]);
 
 
@@ -114,13 +118,14 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
         return;
     }
     setIsSubmitting(true);
-    setUploadProgress(0);
+    setUploadProgress(null);
 
     let newAvatarUrl = user.avatarUrl;
 
     try {
         const file = values.avatarFile as File | undefined;
         if (file) {
+            setUploadProgress(0);
             const fileId = uuidv4();
             const filePath = `profile-pictures/${authUser.uid}/${fileId}`;
             const fileRef = storageRef(storage, filePath);
@@ -284,7 +289,7 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
               </Button>
             </div>
 
-            <DialogFooter className="sticky bottom-0 bg-background py-4">
+            <DialogFooter className="sticky bottom-0 bg-background py-4 border-t mt-6">
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -297,5 +302,3 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
     </Dialog>
   );
 }
-
-    

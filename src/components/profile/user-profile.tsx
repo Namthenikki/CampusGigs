@@ -62,7 +62,12 @@ export function UserProfile({ user }: UserProfileProps) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button onClick={closeWelcomeDialog}>Get Started</Button>
+            <EditProfileDialog user={user}>
+                <Button onClick={closeWelcomeDialog}>
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit Profile
+                </Button>
+            </EditProfileDialog>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -110,7 +115,7 @@ export function UserProfile({ user }: UserProfileProps) {
             {user.experience?.length > 0 ? (
                <ul className="space-y-2 list-inside text-muted-foreground">
                 {user.experience.map((exp, index) => (
-                  <li key={index}>{exp}</li>
+                  <li key={index} className="pl-2">{exp}</li>
                 ))}
               </ul>
             ) : (
