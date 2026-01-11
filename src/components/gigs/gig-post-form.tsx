@@ -61,9 +61,7 @@ const handleAIWrite = async () => {
     // Using your Enabled Key
     const API_KEY = "AIzaSyBYwpCIrY746Y_DQ-OhqG0cEwXJ75sLvDk"; 
     
-    // SWITCH: Using 'v1' (Stable) instead of 'v1beta'
-    // SWITCH: Using 'gemini-pro' (Standard) instead of 'gemini-1.5-flash'
-    const url = `https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${API_KEY}`;
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=" + API_KEY;
 
     try {
       const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
