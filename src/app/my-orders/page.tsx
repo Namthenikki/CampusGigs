@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { getFirestore, collection, query, where, getDocs, orderBy, doc, updateDoc } from 'firebase/firestore';
+import { getFirestore, collection, query, where, getDocs } from 'firebase/firestore';
 import type { Order } from '@/lib/types';
 import { Loader2, ShoppingCart, DollarSign, Check, X } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -30,8 +30,7 @@ export default function MyOrdersPage() {
       // Fetch purchased orders
       const purchasesQuery = query(
         collection(db, 'orders'),
-        where('buyerId', '==', user.uid),
-        orderBy('createdAt', 'desc')
+        where('buyerId', '==', user.uid)
       );
       const purchasesSnapshot = await getDocs(purchasesQuery);
       const purchasesData = purchasesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
@@ -40,14 +39,13 @@ export default function MyOrdersPage() {
       // Fetch sold orders
       const salesQuery = query(
         collection(db, 'orders'),
-        where('sellerId', '==', user.uid),
-        orderBy('createdAt', 'desc')
+        where('sellerId', '==', user.uid)
       );
       const salesSnapshot = await getDocs(salesQuery);
       const salesData = salesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
       setSoldOrders(salesData);
     } catch (error) {
-      console.error("Error fetching orders: ", error);
+      console.error("Firestore Error:", error);
        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch orders.' });
     } finally {
       setLoading(false);
@@ -57,16 +55,15 @@ export default function MyOrdersPage() {
   useEffect(() => {
     if (!authLoading && !user) {
       router.push('/login');
+      return;
     }
-  }, [user, authLoading, router]);
-
-  useEffect(() => {
+    
     if (user) {
       fetchOrders();
     } else if (!authLoading) {
       setLoading(false);
     }
-  }, [user, db, authLoading]);
+  }, [user, authLoading]);
 
   const handleUpdateRequest = async (orderId: string, newStatus: 'in_progress' | 'rejected') => {
     try {
