@@ -42,7 +42,10 @@ export interface Order {
   gigId: string;
   buyerId: string;
   buyerName: string;
+  buyerPhoto?: string;
   sellerId: string;
+  sellerName: string;
+  sellerPhoto?: string;
   title: string;
   price: number;
   status: OrderStatus;

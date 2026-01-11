@@ -2,7 +2,7 @@
 "use client";
 
 import Link from 'next/link';
-import { Briefcase, User, LogOut, PlusCircle, LogIn, ShoppingCart, Bell } from 'lucide-react';
+import { Briefcase, User, LogOut, PlusCircle, LogIn, ShoppingCart, Bell, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -80,15 +80,20 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-2">
            {user && (
-             <Button onClick={() => router.push('/notifications')} variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              {unreadNotifications > 0 && (
-                <span className="absolute top-1 right-1 flex h-4 w-4">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-4 w-4 bg-accent text-xs items-center justify-center text-accent-foreground">{unreadNotifications}</span>
-                </span>
-              )}
-            </Button>
+            <>
+              <Button onClick={() => router.push('/inbox')} variant="ghost" size="icon">
+                <MessageCircle className="h-5 w-5" />
+              </Button>
+              <Button onClick={() => router.push('/notifications')} variant="ghost" size="icon" className="relative">
+                <Bell className="h-5 w-5" />
+                {unreadNotifications > 0 && (
+                  <span className="absolute top-1 right-1 flex h-4 w-4">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-4 w-4 bg-accent text-xs items-center justify-center text-accent-foreground">{unreadNotifications}</span>
+                  </span>
+                )}
+              </Button>
+            </>
            )}
           <Button onClick={() => handleProtectedLink('/gigs/post')} className="hidden sm:flex" variant="outline">
               <PlusCircle className="mr-2 h-4 w-4" />
@@ -132,6 +137,12 @@ export function Header() {
                   <Link href="/my-orders">
                     <ShoppingCart className="mr-2 h-4 w-4" />
                     My Orders
+                  </Link>
+                </DropdownMenuItem>
+                 <DropdownMenuItem asChild className="cursor-pointer">
+                  <Link href="/inbox">
+                    <MessageCircle className="mr-2 h-4 w-4" />
+                    Inbox
                   </Link>
                 </DropdownMenuItem>
                  <DropdownMenuItem asChild className="cursor-pointer">
