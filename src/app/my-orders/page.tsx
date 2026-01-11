@@ -119,7 +119,7 @@ export default function MyOrdersPage() {
             Purchased Gigs
           </TabsTrigger>
           <TabsTrigger value="sales">
-            <span className="mr-2">₹</span>
+            <span className="mr-2">Rs.</span>
             Sales Dashboard
           </TabsTrigger>
         </TabsList>
@@ -139,7 +139,7 @@ export default function MyOrdersPage() {
                             <div key={order.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 border rounded-lg">
                                 <div>
                                     <p className="font-semibold">{order.title}</p>
-                                    <p className="text-sm text-muted-foreground">From: {order.buyerName} - ₹{order.price.toFixed(2)}</p>
+                                    <p className="text-sm text-muted-foreground">From: {order.buyerName} - Rs.{order.price.toFixed(2)}</p>
                                 </div>
                                 <div className="flex gap-2 flex-shrink-0">
                                     <Button size="sm" onClick={() => handleUpdateRequest(order.id, 'in_progress')}>

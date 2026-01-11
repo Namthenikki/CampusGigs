@@ -174,7 +174,7 @@ export default function OrderDetailsPage() {
             <h3 className="font-semibold text-lg">{order.title}</h3>
             <div className="flex justify-between items-center text-xl font-bold text-primary">
               <span>Total Price</span>
-              <span>₹{order.price.toFixed(2)}</span>
+              <span>Rs.{order.price.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Status</span>

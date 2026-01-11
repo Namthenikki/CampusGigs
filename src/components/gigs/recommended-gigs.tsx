@@ -66,7 +66,7 @@ export function RecommendedGigs({ gigs, loading }: RecommendedGigsProps) {
                     </p>
                     <div className='flex justify-between items-center'>
                         <div className="font-semibold text-primary">
-                            ₹{gig.price.toFixed(2)}
+                            Rs.{gig.price.toFixed(2)}
                         </div>
                         <Button asChild size="sm" variant="secondary">
                             <a href={`mailto:${gig.sellerEmail}`}>

@@ -27,7 +27,7 @@ export function GigCard({ gig }: GigCardProps) {
           {gig.description}
         </p>
          <div className="flex items-center gap-2 font-semibold text-primary">
-          <span>₹</span>
+          <span>Rs.</span>
           <span>Starting at {gig.price.toFixed(2)}</span>
         </div>
       </CardContent>

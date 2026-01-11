@@ -121,7 +121,7 @@ export function RequestServiceDialog({ gig, disabled }: RequestServiceDialogProp
             ) : (
               <>
                 <ShoppingCart className="mr-2 h-4 w-4" />
-                Request Service (₹{gig.price.toFixed(2)})
+                Request Service (Rs.{gig.price.toFixed(2)})
               </>
             )}
         </Button>

@@ -76,7 +76,7 @@ export function OrderList({ orders, listType }: OrderListProps) {
                 <TableCell>
                   {order.createdAt ? format(order.createdAt.toDate(), 'PPP') : 'N/A'}
                 </TableCell>
-                <TableCell>₹{order.price.toFixed(2)}</TableCell>
+                <TableCell>Rs.{order.price.toFixed(2)}</TableCell>
                 <TableCell>
                   <Badge variant="outline" className={cn("border-0 capitalize", statusColors[order.status])}>
                     {order.status.replace('_', ' ')}
