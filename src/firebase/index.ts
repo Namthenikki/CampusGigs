@@ -3,7 +3,7 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
@@ -42,6 +42,8 @@ export function getSdks(firebaseApp: FirebaseApp) {
     storage: getStorage(firebaseApp),
   };
 }
+
+export const googleAuthProvider = new GoogleAuthProvider();
 
 export * from './provider';
 export * from './client-provider';

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { signInWithPopup, signInWithEmailAndPassword } from 'firebase/auth';
-import { useAuth, getFirebaseAuth, googleAuthProvider } from '@/context/AuthContext';
+import { useUser, useAuth, googleAuthProvider } from '@/firebase'; // Updated imports
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -21,18 +21,18 @@ const GoogleIcon = () => (
 );
 
 export default function LoginPage() {
-  const { user, loading } = useAuth();
+  const { user, isUserLoading } = useUser(); // Updated hook
   const router = useRouter();
-  const auth = getFirebaseAuth();
+  const auth = useAuth(); // Updated hook
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!isUserLoading && user) {
       router.push('/');
     }
-  }, [user, loading, router]);
+  }, [user, isUserLoading, router]);
 
   const handleGoogleSignIn = async () => {
     try {
@@ -58,7 +58,7 @@ export default function LoginPage() {
     }
   };
 
-  if (loading || user) {
+  if (isUserLoading || user) {
     return (
       <div className="flex justify-center items-center h-64">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

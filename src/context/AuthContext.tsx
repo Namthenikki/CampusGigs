@@ -3,7 +3,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, User } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { firebaseConfig } from '@/firebase/config';
 
 // DEPRECATED: This file is deprecated in favor of src/firebase/provider.tsx
@@ -43,9 +43,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuthFromContext = () => useContext(AuthContext); // Renamed to avoid conflict with useAuth from @/firebase
 
 export const getFirebaseAuth = () => auth;
-export const googleAuthProvider = new GoogleAuthProvider();
 
     
