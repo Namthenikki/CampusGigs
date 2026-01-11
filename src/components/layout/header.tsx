@@ -13,21 +13,22 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useAuth, getFirebaseAuth } from '@/context/AuthContext';
+import { useUser, useFirestore } from '@/firebase';
+import { getAuth } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { collection, query, where, onSnapshot, getFirestore } from 'firebase/firestore';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { ThemeToggleButton } from '../theme-toggle';
 
 export function Header() {
-  const { user, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const db = getFirestore();
+  const db = useFirestore();
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
 
   useEffect(() => {
-    if (user) {
+    if (user && db) {
       const notificationsRef = collection(db, 'notifications');
       const q = query(notificationsRef, where('userId', '==', user.uid), where('read', '==', false));
       
@@ -43,7 +44,7 @@ export function Header() {
 
 
   const handleLogout = async () => {
-    const auth = getFirebaseAuth();
+    const auth = getAuth();
     await auth.signOut();
     router.push('/');
   };
@@ -101,7 +102,7 @@ export function Header() {
               <PlusCircle className="mr-2 h-4 w-4" />
               Post a Gig
           </Button>
-          {loading ? (
+          {isUserLoading ? (
              <Avatar className="h-10 w-10 border-2 border-primary/50">
                 <AvatarFallback>CG</AvatarFallback>
              </Avatar>
