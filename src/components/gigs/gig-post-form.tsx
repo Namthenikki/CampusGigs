@@ -49,7 +49,7 @@ export function GigPostForm() {
     },
   });
 
-  const handleAIWrite = async () => {
+const handleAIWrite = async () => {
     const title = form.getValues("title");
     if (!title) {
       alert("Please enter a title first!");
