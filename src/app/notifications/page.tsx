@@ -2,9 +2,9 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import { useUser, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { getFirestore, collection, query, where, onSnapshot, orderBy, doc, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, orderBy, doc, updateDoc, writeBatch } from 'firebase/firestore';
 import type { Notification } from '@/lib/types';
 import { Loader2, Bell, Check, Mail, CaseSensitive } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,19 +15,19 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 
 export default function NotificationsPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const db = getFirestore();
+  const db = useFirestore();
   const { toast } = useToast();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!isUserLoading && !user) {
       router.push('/login');
     }
-  }, [user, authLoading, router]);
+  }, [user, isUserLoading, router]);
 
   useEffect(() => {
     if (user) {
@@ -48,10 +48,10 @@ export default function NotificationsPage() {
       });
 
       return () => unsubscribe();
-    } else if (!authLoading) {
+    } else if (!isUserLoading) {
       setLoading(false);
     }
-  }, [user, db, authLoading]);
+  }, [user, db, isUserLoading]);
 
   const handleMarkAsRead = async (notificationId: string) => {
     const notificationRef = doc(db, 'notifications', notificationId);
@@ -100,7 +100,7 @@ export default function NotificationsPage() {
   };
 
 
-  if (authLoading || (loading && user)) {
+  if (isUserLoading || (loading && user)) {
     return (
       <div className="flex justify-center items-center h-64">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

@@ -27,8 +27,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Send, Loader2, ShoppingCart } from 'lucide-react';
 import type { Gig } from '@/lib/types';
-import { useAuth } from '@/context/AuthContext';
-import { getFirestore, writeBatch, doc, collection, serverTimestamp, getDoc } from 'firebase/firestore';
+import { useUser, useFirestore } from '@/firebase';
+import { writeBatch, doc, collection, serverTimestamp, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 
 const requestSchema = z.object({
@@ -43,8 +43,8 @@ interface RequestServiceDialogProps {
 export function RequestServiceDialog({ gig, disabled }: RequestServiceDialogProps) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
-  const { user } = useAuth();
-  const db = getFirestore();
+  const { user } = useUser();
+  const db = useFirestore();
   const router = useRouter();
 
   const form = useForm<z.infer<typeof requestSchema>>({

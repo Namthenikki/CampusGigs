@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { doc, getDoc, getFirestore } from 'firebase/firestore';
-import { useAuth } from '@/context/AuthContext';
+import { useUser } from '@/firebase';
 import { notFound } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -20,7 +20,7 @@ interface GigPageProps {
 export default function GigPage({ params }: GigPageProps) {
   const [gig, setGig] = useState<Gig | null>(null);
   const [loading, setLoading] = useState(true);
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const db = getFirestore();
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function GigPage({ params }: GigPageProps) {
     }
   }, [db, params.id]);
 
-  if (loading || authLoading) {
+  if (loading || isUserLoading) {
     return <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
   

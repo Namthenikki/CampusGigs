@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getFirestore, collection, query, where, getDocs, orderBy, Timestamp } from 'firebase/firestore';
@@ -23,17 +23,17 @@ const statusColors: Record<OrderStatus, string> = {
 };
 
 export default function InboxPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const db = getFirestore();
   const [conversations, setConversations] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!isUserLoading && !user) {
       router.push('/login');
     }
-  }, [user, authLoading, router]);
+  }, [user, isUserLoading, router]);
 
   useEffect(() => {
     const fetchConversations = async () => {
@@ -76,7 +76,7 @@ export default function InboxPage() {
     }
   }, [user, db]);
 
-  if (loading || authLoading) {
+  if (loading || isUserLoading) {
     return (
       <div className="flex justify-center items-center h-64">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

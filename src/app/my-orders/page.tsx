@@ -2,9 +2,9 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import { useUser, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { getFirestore, collection, query, where, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, updateDoc } from 'firebase/firestore';
 import type { Order } from '@/lib/types';
 import { Loader2, ShoppingCart, Check, X } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -14,9 +14,9 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 
 export default function MyOrdersPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const db = getFirestore();
+  const db = useFirestore();
   const { toast } = useToast();
 
   const [purchasedOrders, setPurchasedOrders] = useState<Order[]>([]);
@@ -53,17 +53,17 @@ export default function MyOrdersPage() {
   };
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!isUserLoading && !user) {
       router.push('/login');
       return;
     }
     
     if (user) {
       fetchOrders();
-    } else if (!authLoading) {
+    } else if (!isUserLoading) {
       setLoading(false);
     }
-  }, [user, authLoading, router, db]);
+  }, [user, isUserLoading, router, db]);
 
   const handleUpdateRequest = async (orderId: string, newStatus: 'in_progress' | 'rejected') => {
     try {
@@ -86,7 +86,7 @@ export default function MyOrdersPage() {
   };
 
 
-  if (authLoading || (loading && user)) {
+  if (isUserLoading || (loading && user)) {
     return (
       <div className="flex justify-center items-center h-64">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

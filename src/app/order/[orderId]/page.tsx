@@ -2,9 +2,9 @@
 "use client";
 
 import { useEffect, useState, useRef } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import { useUser, useFirestore } from '@/firebase';
 import { useRouter, notFound, useParams } from 'next/navigation';
-import { getFirestore, doc, onSnapshot, updateDoc, collection, addDoc, serverTimestamp, query, orderBy, writeBatch, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, collection, addDoc, serverTimestamp, query, orderBy, writeBatch, getDoc } from 'firebase/firestore';
 import type { Order, Message } from '@/lib/types';
 import { Loader2, Send, Download, CheckCircle, Ban, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -19,9 +19,9 @@ import { format } from 'date-fns';
 
 export default function OrderDetailsPage() {
   const { orderId } = useParams();
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const db = getFirestore();
+  const db = useFirestore();
   const { toast } = useToast();
 
   const [order, setOrder] = useState<Order | null>(null);
@@ -34,7 +34,7 @@ export default function OrderDetailsPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (authLoading) return;
+    if (isUserLoading) return;
     if (!user) {
       router.push('/login');
       return;
@@ -76,7 +76,7 @@ export default function OrderDetailsPage() {
       orderUnsubscribe();
       messagesUnsubscribe();
     };
-  }, [db, orderId, user, authLoading, router, toast]);
+  }, [db, orderId, user, isUserLoading, router, toast]);
   
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -187,7 +187,7 @@ export default function OrderDetailsPage() {
   const isSeller = user?.uid === order?.sellerId;
   const isBuyer = user?.uid === order?.buyerId;
   
-  if (loading || authLoading) {
+  if (loading || isUserLoading) {
     return <div className="flex justify-center items-center h-screen"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>;
   }
 

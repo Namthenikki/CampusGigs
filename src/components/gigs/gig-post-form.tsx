@@ -22,7 +22,7 @@ import { useRouter } from "next/navigation";
 import { gigCategories } from "@/lib/data";
 import { useState, useEffect } from "react";
 import { Loader2, PlusCircle, Sparkles, Save } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useUser } from "@/firebase";
 import { getFirestore, collection, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
 import type { Gig } from "@/lib/types";
 
@@ -43,7 +43,7 @@ interface GigPostFormProps {
 export function GigPostForm({ gig, onFormSubmit }: GigPostFormProps) {
   const { toast } = useToast();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const db = getFirestore();
