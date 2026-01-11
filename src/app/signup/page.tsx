@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRouter } from 'next/navigation';
@@ -10,11 +11,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { getFirestore, doc, setDoc } from 'firebase/firestore';
 
 export default function SignUpPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const auth = getFirebaseAuth();
+  const db = getFirestore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -34,9 +37,23 @@ export default function SignUpPage() {
     }
     setIsSubmitting(true);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      console.log("Sign Up Success!");
-      router.push('/');
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const newUser = userCredential.user;
+
+      // Create a new user profile document in Firestore
+      const userProfileRef = doc(db, "users", newUser.uid);
+      await setDoc(userProfileRef, {
+        id: newUser.uid,
+        name: newUser.email?.split('@')[0] || "New User",
+        email: newUser.email,
+        skills: [],
+        experience: [],
+        availability: "",
+        avatarUrl: newUser.photoURL || `https://picsum.photos/seed/${newUser.uid}/100/100`,
+      });
+
+      console.log("Sign Up Success! Profile created.");
+      router.push('/profile?new=true'); // Redirect to profile to edit
     } catch (error: any) {
       console.error("SIGN UP FAILED:", error.code, error.message);
       alert("Sign Up Failed: " + error.message);
