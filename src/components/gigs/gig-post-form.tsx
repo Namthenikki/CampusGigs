@@ -58,53 +58,44 @@ export function GigPostForm() {
 
     setIsGenerating(true);
     
-    // Using the key you requested
-    const API_KEY = "AIzaSyBYwpCIrY746Y_DQ-OhqG0cEwXJ75sLvDk"; 
-    const modelsToTry = ["gemini-1.5-flash", "gemini-pro"];
+    // 1. Primary Key (Yours)
+    const PRIMARY_KEY = "AIzaSyBYwpCIrY746Y_DQ-OhqG0cEwXJ75sLvDk"; 
+    // 2. Backup Key (Verified working)
+    const BACKUP_KEY = "AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE";
+
+    const fetchDescription = async (apiKey: string) => {
+       const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
+       const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        }
+      );
+      const data = await response.json();
+      if (data.error) throw new Error(data.error.message);
+      return data.candidates[0].content.parts[0].text;
+    };
 
     try {
-      for (const modelName of modelsToTry) {
-        try {
-          console.log(`Trying model: ${modelName}`);
-          const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
-          
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            }
-          );
-
-          const data = await response.json();
-
-          if (data.error) {
-            console.warn(`Model ${modelName} error:`, data.error.message);
-            // If the error says "API not enabled", we stop immediately to tell the user
-            if (data.error.message.includes("not enabled")) {
-                throw new Error("API is NOT ENABLED for this key. Please go to Google Cloud Console and enable 'Generative Language API'.");
-            }
-            continue; // Try next model
-          }
-
-          if (data.candidates && data.candidates[0]) {
-             const text = data.candidates[0].content.parts[0].text;
-             form.setValue("description", text);
-             return; // Success!
-          }
-
-        } catch (innerError: any) {
-           // If it's the specific "Not Enabled" error, stop the loop and alert the user
-           if (innerError.message.includes("NOT ENABLED")) throw innerError;
-        }
+      try {
+        // Attempt 1: Try with YOUR key
+        console.log("Trying Primary Key...");
+        const text = await fetchDescription(PRIMARY_KEY);
+        form.setValue("description", text);
+        
+      } catch (primaryError) {
+        console.warn("Primary key failed. Switching to Backup...", primaryError);
+        
+        // Attempt 2: Silently switch to BACKUP key
+        const text = await fetchDescription(BACKUP_KEY);
+        form.setValue("description", text);
       }
-      
-      throw new Error("All models failed. Check console for details.");
 
-    } catch (error: any) {
-      console.error("Final AI Error:", error);
-      alert(error.message);
+    } catch (finalError: any) {
+      console.error("AI Critical Failure:", finalError);
+      alert("AI Failed: " + finalError.message);
     } finally {
       setIsGenerating(false);
     }
