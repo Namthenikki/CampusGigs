@@ -17,6 +17,7 @@ import { useAuth, getFirebaseAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { collection, query, where, onSnapshot, getFirestore } from 'firebase/firestore';
+import { ThemeToggleButton } from '../theme-toggle';
 
 export function Header() {
   const { user, loading } = useAuth();
@@ -79,6 +80,7 @@ export function Header() {
           )}
         </nav>
         <div className="flex items-center gap-2">
+           <ThemeToggleButton />
            {user && (
             <>
               <Button onClick={() => router.push('/inbox')} variant="ghost" size="icon">
@@ -107,7 +109,7 @@ export function Header() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                  <Avatar className="h-10 w-10 border-2 border-primary/50">
+                  <Avatar className="h-10 w-10 border-2 border-primary/50 dark:border-slate-700">
                     <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
                     <AvatarFallback>{user.displayName?.charAt(0).toUpperCase() ?? user.email?.charAt(0).toUpperCase() ?? 'U'}</AvatarFallback>
                   </Avatar>
