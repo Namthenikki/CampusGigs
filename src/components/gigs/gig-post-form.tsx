@@ -57,37 +57,48 @@ export function GigPostForm() {
     }
 
     setIsGenerating(true);
+    
+    // We will try these models in order until one works
+    const modelsToTry = ["gemini-1.5-flash", "gemini-pro", "gemini-1.0-pro"];
+    const API_KEY = "AIzaSyBYwpCIrY746Y_DQ-OhqG0cEwXJ75sLvDk"; 
+
     try {
-      // Using the specific key you requested
-      const API_KEY = "AIzaSyDmGkr_WsT0ZqgfvmNW_bZWJJVOHDFj5Ig";
-      const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
-      
-      // Direct call to Google - bypassing the library
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
-          })
+      for (const modelName of modelsToTry) {
+        
+        try {
+          const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
+          
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+              })
+            }
+          );
+
+          const data = await response.json();
+
+          if (data.error) throw new Error(data.error.message);
+
+          // If we get here, it worked!
+          if (data.candidates && data.candidates[0]) {
+             const text = data.candidates[0].content.parts[0].text;
+             form.setValue("description", text);
+             return; // Success! Exit the function.
+          }
+
+        } catch (innerError) {
+          console.warn(`Model ${modelName} failed. Retrying...`);
         }
-      );
-
-      const data = await response.json();
+      }
       
-      if (data.error) {
-         // If this key fails, we will see the specific error message here
-         throw new Error(data.error.message);
-      }
-
-      if (data.candidates && data.candidates[0]) {
-          const text = data.candidates[0].content.parts[0].text;
-          form.setValue("description", text);
-      }
+      throw new Error("All AI models failed. Please check the API Key.");
 
     } catch (error: any) {
-      console.error("AI Error:", error);
+      console.error("Final AI Error:", error);
       alert("AI Failed: " + error.message);
     } finally {
       setIsGenerating(false);
