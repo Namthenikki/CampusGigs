@@ -60,7 +60,7 @@ export function GigPostForm() {
     setIsGenerating(true);
     try {
       const genAI = new GoogleGenerativeAI("AIzaSyDmGkr_WsT0ZqgfvmNW_bZWJJVOHDFj5Ig");
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
       const prompt = `Write a professional, 2-sentence description for a student service titled: "${title}"`;
       const result = await model.generateContent(prompt);
       const text = result.response.text();
