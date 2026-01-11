@@ -58,7 +58,7 @@ export function GigPostForm() {
 
     setIsGenerating(true);
     
-    const API_KEY = "AIzaSyDmGkr_WsT0ZqgfvmNW_bZWJJVOHDFj5Ig"; 
+    const API_KEY = "AIzaSyCE_rTej9La4Um2vvJJBLdzirHJJkNA7yc"; 
     
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`;
 
