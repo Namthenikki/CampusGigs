@@ -57,10 +57,16 @@ export function GigPostForm() {
     }
 
     setIsGenerating(true);
-    
-    const API_KEY = "AIzaSyBYwpCIrY746Y_DQ-OhqG0cEwXJ75sLvDk"; 
-    
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`;
+
+    const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+
+    if (!API_KEY) {
+      alert("Missing API Key in .env.local");
+      setIsGenerating(false);
+      return;
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
 
     try {
       const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
