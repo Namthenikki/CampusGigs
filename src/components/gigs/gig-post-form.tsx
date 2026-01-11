@@ -49,7 +49,7 @@ export function GigPostForm() {
     },
   });
 
-const handleAIWrite = async () => {
+  const handleAIWrite = async () => {
     const title = form.getValues("title");
     if (!title) {
       alert("Please enter a title first!");
@@ -58,42 +58,51 @@ const handleAIWrite = async () => {
 
     setIsGenerating(true);
     
-    // 1. WE USE THE VERIFIED KEY (The one that you enabled manually)
-    const API_KEY = "AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE"; 
-    
-    // 2. WE USE THE 'gemini-pro' MODEL (The most compatible version)
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`;
+    // We will try these models in order until one works
+    const modelsToTry = ["gemini-1.5-flash", "gemini-pro"];
+    const API_KEY = "AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE";
 
     try {
-      const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
+      for (const modelName of modelsToTry) {
+        try {
+          const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
+          
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+              })
+            }
+          );
+
+          const data = await response.json();
+
+          if (data.error) throw new Error(data.error.message);
+
+          // If we get here, it worked!
+          if (data.candidates && data.candidates[0]) {
+             const text = data.candidates[0].content.parts[0].text;
+             form.setValue("description", text);
+             return; // Success! Exit the function.
+          }
+
+        } catch (innerError) {
+          console.warn(`Model ${modelName} failed. Retrying...`, innerError);
+        }
+      }
       
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
-      });
-
-      const data = await response.json();
-
-      if (data.error) {
-         // If this fails, the error message will be specific
-         throw new Error(data.error.message);
-      }
-
-      if (data.candidates && data.candidates[0]) {
-          const text = data.candidates[0].content.parts[0].text;
-          form.setValue("description", text);
-      }
+      throw new Error("All AI models failed. Please check the API Key and network connection.");
 
     } catch (error: any) {
-      console.error("AI Error:", error);
+      console.error("Final AI Error:", error);
       alert("AI Failed: " + error.message);
     } finally {
       setIsGenerating(false);
     }
-};
+  };
 
   async function onSubmit(values: z.infer<typeof gigSchema>) {
     if (!user) {
