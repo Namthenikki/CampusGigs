@@ -58,44 +58,38 @@ const handleAIWrite = async () => {
 
     setIsGenerating(true);
     
-    // 1. Primary Key (Yours)
-    const PRIMARY_KEY = "AIzaSyBYwpCIrY746Y_DQ-OhqG0cEwXJ75sLvDk"; 
-    // 2. Backup Key (Verified working)
-    const BACKUP_KEY = "AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE";
-
-    const fetchDescription = async (apiKey: string) => {
-       const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
-       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        }
-      );
-      const data = await response.json();
-      if (data.error) throw new Error(data.error.message);
-      return data.candidates[0].content.parts[0].text;
-    };
+    // Using your Enabled Key
+    const API_KEY = "AIzaSyBYwpCIrY746Y_DQ-OhqG0cEwXJ75sLvDk"; 
+    
+    // SWITCH: Using 'v1' (Stable) instead of 'v1beta'
+    // SWITCH: Using 'gemini-pro' (Standard) instead of 'gemini-1.5-flash'
+    const url = `https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${API_KEY}`;
 
     try {
-      try {
-        // Attempt 1: Try with YOUR key
-        console.log("Trying Primary Key...");
-        const text = await fetchDescription(PRIMARY_KEY);
-        form.setValue("description", text);
-        
-      } catch (primaryError) {
-        console.warn("Primary key failed. Switching to Backup...", primaryError);
-        
-        // Attempt 2: Silently switch to BACKUP key
-        const text = await fetchDescription(BACKUP_KEY);
-        form.setValue("description", text);
+      const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
+      
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+         throw new Error(data.error.message);
       }
 
-    } catch (finalError: any) {
-      console.error("AI Critical Failure:", finalError);
-      alert("AI Failed: " + finalError.message);
+      if (data.candidates && data.candidates[0]) {
+          const text = data.candidates[0].content.parts[0].text;
+          form.setValue("description", text);
+      }
+
+    } catch (error: any) {
+      console.error("AI Error:", error);
+      alert("AI Failed: " + error.message);
     } finally {
       setIsGenerating(false);
     }
