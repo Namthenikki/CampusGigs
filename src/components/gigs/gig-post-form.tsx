@@ -22,9 +22,9 @@ import { useRouter } from "next/navigation";
 import { gigCategories } from "@/lib/data";
 import { useState, useEffect } from "react";
 import { Loader2, PlusCircle, Sparkles, Save } from "lucide-react";
-import { useUser } from "@/firebase";
-import { getFirestore, collection, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
-import type { Gig } from "@/lib/types";
+import { useUser, useFirestore } from "@/firebase";
+import { collection, addDoc, serverTimestamp, doc, updateDoc, getDoc } from "firebase/firestore";
+import type { Gig, User as UserType } from "@/lib/types";
 
 const gigSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100),
@@ -46,7 +46,7 @@ export function GigPostForm({ gig, onFormSubmit }: GigPostFormProps) {
   const { user } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const db = getFirestore();
+  const db = useFirestore();
 
   const isEditMode = !!gig;
 
@@ -141,12 +141,16 @@ export function GigPostForm({ gig, onFormSubmit }: GigPostFormProps) {
           description: `Your gig "${values.title}" has been saved.`,
         });
       } else {
+        const userProfileRef = doc(db, 'users', user.uid);
+        const userProfileSnap = await getDoc(userProfileRef);
+        const userProfile = userProfileSnap.data() as UserType;
+
         await addDoc(collection(db, "gigs"), {
             ...values,
             sellerId: user.uid,
-            sellerName: user.displayName,
+            sellerName: userProfile?.name || user.email, // Use profile name, fallback to email
             sellerEmail: user.email,
-            sellerPhoto: user.photoURL,
+            sellerPhoto: userProfile?.avatarUrl || null, // Use profile photo
             createdAt: serverTimestamp(),
         });
         toast({
