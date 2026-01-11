@@ -11,7 +11,7 @@ export interface User {
   availability: string;
 }
 
-export type GigCategory = 'Design' | 'Tech' | 'Photography' | 'Writing' | 'Marketing' | 'Academic' | 'Errands' | 'Creative';
+export type GigCategory = 'Design' | 'Tech' | 'Photography' | 'Writing' | 'Marketing' | 'Academic' | 'Errands' | 'Creative' | 'Video Editing';
 
 export interface Gig {
   id: string;

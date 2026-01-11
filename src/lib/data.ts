@@ -1,6 +1,6 @@
 import type { User, Application, GigCategory } from './types';
 
-export const gigCategories: GigCategory[] = ['Design', 'Tech', 'Photography', 'Writing', 'Marketing', 'Academic', 'Errands', 'Creative'];
+export const gigCategories: GigCategory[] = ['Design', 'Tech', 'Photography', 'Writing', 'Marketing', 'Academic', 'Errands', 'Creative', 'Video Editing'];
 
 export const currentUser: User = {
   id: 'user-123',
