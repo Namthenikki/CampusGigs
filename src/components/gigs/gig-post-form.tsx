@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -20,9 +21,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { gigCategories } from "@/lib/data";
 import { useState } from "react";
-import { Loader2, PlusCircle } from "lucide-react";
+import { Loader2, PlusCircle, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const gigSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100),
@@ -36,6 +38,7 @@ export function GigPostForm() {
   const router = useRouter();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const db = getFirestore();
 
   const form = useForm<z.infer<typeof gigSchema>>({
@@ -46,6 +49,33 @@ export function GigPostForm() {
       price: 0,
     },
   });
+
+  const handleAIWrite = async () => {
+    const title = form.getValues("title");
+    if (!title) {
+      alert("Please write a title first.");
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const genAI = new GoogleGenerativeAI("AIzaSyCE_rTej9La4Um2vvJJBLdzirHJJkNA7yc");
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const prompt = `Write a professional, encouraging description (max 50 words) for a student marketplace gig titled: "${title}"`;
+      const result = await model.generateContent(prompt);
+      const text = result.response.text();
+      form.setValue("description", text);
+    } catch (error) {
+      console.error("AI Generation failed:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Generation Failed",
+        description: "Could not generate a description. Please try again.",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof gigSchema>) {
     if (!user) {
@@ -111,7 +141,22 @@ export function GigPostForm() {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <div className="flex justify-between items-center mb-2">
+                <FormLabel>Description</FormLabel>
+                <Button type="button" size="sm" variant="secondary" onClick={handleAIWrite} disabled={isGenerating}>
+                  {isGenerating ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Writing...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      AI Write
+                    </>
+                  )}
+                </Button>
+              </div>
               <FormControl>
                 <Textarea placeholder="Describe what you are offering, your experience, and what's included." className="min-h-[120px]" {...field} />
               </FormControl>
