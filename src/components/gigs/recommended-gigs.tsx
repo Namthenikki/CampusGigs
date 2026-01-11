@@ -56,7 +56,7 @@ export function RecommendedGigs({ gigs, loading }: RecommendedGigsProps) {
                   <CardHeader>
                     <div className="flex justify-between items-start">
                         <CardTitle className="font-headline text-lg line-clamp-1">{gig.title}</CardTitle>
-                        <Badge variant="outline" className="text-accent-foreground bg-accent/20 border-accent/50">{gig.category}</Badge>
+                        <Badge variant="outline" className="text-accent bg-accent/20 border-accent/50">{gig.category}</Badge>
                     </div>
                     <CardDescription>{gig.sellerName}</CardDescription>
                   </CardHeader>
