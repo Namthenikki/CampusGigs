@@ -4,7 +4,7 @@ import type { Timestamp } from 'firebase/firestore';
 export interface User {
   id: string;
   name: string;
-  avatarUrl: string;
+  avatarUrl?: string;
   email: string;
   skills: string[];
   experience: string[];

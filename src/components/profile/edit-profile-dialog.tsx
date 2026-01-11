@@ -26,17 +26,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, PlusCircle, Trash2, Edit } from "lucide-react";
+import { Loader2, PlusCircle, Trash2 } from "lucide-react";
 import type { User } from '@/lib/types';
 import { getFirestore, doc, updateDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   availability: z.string().optional(),
   skills: z.array(z.object({ value: z.string().min(1, "Skill cannot be empty.") })).optional(),
   experience: z.array(z.object({ value: z.string().min(1, "Experience cannot be empty.") })).optional(),
+  avatarUrl: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -60,6 +62,7 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
       availability: user.availability || "",
       skills: user.skills?.map(skill => ({ value: skill })) || [],
       experience: user.experience?.map(exp => ({ value: exp })) || [],
+      avatarUrl: user.avatarUrl || "",
     },
   });
   
@@ -72,6 +75,8 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
     control: form.control,
     name: "experience",
   });
+
+  const avatarUrlValue = form.watch("avatarUrl");
 
 
   async function onSubmit(values: ProfileFormValues) {
@@ -87,6 +92,7 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
             availability: values.availability,
             skills: values.skills?.map(s => s.value),
             experience: values.experience?.map(e => e.value),
+            avatarUrl: values.avatarUrl,
         });
 
         toast({
@@ -124,6 +130,27 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
                   <FormControl>
                     <Input placeholder="Your full name" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="avatarUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Profile Image URL</FormLabel>
+                  <div className="flex items-center gap-4">
+                    <Avatar className="h-16 w-16">
+                      <AvatarImage src={avatarUrlValue || undefined} />
+                      <AvatarFallback>{user.name?.charAt(0).toUpperCase() ?? 'U'}</AvatarFallback>
+                    </Avatar>
+                    <FormControl className="flex-1">
+                      <Input placeholder="https://example.com/your-image.png" {...field} />
+                    </FormControl>
+                  </div>
+                  <FormDescription>Paste a URL to your profile picture.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
