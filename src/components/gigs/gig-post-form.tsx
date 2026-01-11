@@ -69,7 +69,7 @@ export function GigPostForm() {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
 
     try {
-      const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
+      const prompt = "Write exactly ONE professional, 2-sentence description for a student service titled: '" + title + "'. Return ONLY the description text. Do not provide options, labels, or introductory text.";
       
       const response = await fetch(url, {
         method: "POST",
