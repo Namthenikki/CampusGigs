@@ -81,8 +81,8 @@ export function GigPostForm({ gig, onFormSubmit }: GigPostFormProps) {
 
     const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
-    if (!API_KEY) {
-      alert("Missing API Key in .env.local");
+    if (!API_KEY || API_KEY === 'REPLACE_WITH_YOUR_GEMINI_API_KEY') {
+      alert("Please set your NEXT_PUBLIC_GEMINI_API_KEY in .env.local");
       setIsGenerating(false);
       return;
     }
