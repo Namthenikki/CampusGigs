@@ -58,46 +58,37 @@ export function GigPostForm() {
 
     setIsGenerating(true);
     
-    // We will try these models in order until one works
-    const modelsToTry = ["gemini-1.5-flash", "gemini-pro"];
-    const API_KEY = "AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE";
+    // 1. WE USE THE VERIFIED KEY (The one that you enabled manually)
+    const API_KEY = "AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE"; 
+    
+    // 2. WE USE THE 'gemini-pro' MODEL (The most compatible version)
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`;
 
     try {
-      for (const modelName of modelsToTry) {
-        try {
-          const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
-          
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }]
-              })
-            }
-          );
-
-          const data = await response.json();
-
-          if (data.error) throw new Error(data.error.message);
-
-          // If we get here, it worked!
-          if (data.candidates && data.candidates[0]) {
-             const text = data.candidates[0].content.parts[0].text;
-             form.setValue("description", text);
-             return; // Success! Exit the function.
-          }
-
-        } catch (innerError) {
-          console.warn(`Model ${modelName} failed. Retrying...`, innerError);
-        }
-      }
+      const prompt = "Write a professional, 2-sentence description for a student service titled: " + title;
       
-      throw new Error("All AI models failed. Please check the API Key and network connection.");
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+         // If this fails, the error message will be specific
+         throw new Error(data.error.message);
+      }
+
+      if (data.candidates && data.candidates[0]) {
+          const text = data.candidates[0].content.parts[0].text;
+          form.setValue("description", text);
+      }
 
     } catch (error: any) {
-      console.error("Final AI Error:", error);
+      console.error("AI Error:", error);
       alert("AI Failed: " + error.message);
     } finally {
       setIsGenerating(false);
