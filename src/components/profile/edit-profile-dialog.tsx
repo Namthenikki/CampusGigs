@@ -26,23 +26,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, PlusCircle, Trash2, Upload } from "lucide-react";
+import { Loader2, PlusCircle, Trash2 } from "lucide-react";
 import type { User } from '@/lib/types';
 import { getFirestore, doc, updateDoc } from "firebase/firestore";
-import { useUser, useStorage } from "@/firebase";
+import { useUser } from "@/firebase";
 import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
-import { v4 as uuidv4 } from 'uuid';
-import { Progress } from "../ui/progress";
-
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   availability: z.string().optional(),
   skills: z.array(z.object({ value: z.string().min(1, "Skill cannot be empty.") })).optional(),
   experience: z.array(z.object({ value: z.string().min(1, "Experience cannot be empty.") })).optional(),
-  avatarFile: z.any().optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -55,13 +50,9 @@ interface EditProfileDialogProps {
 export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
   const { toast } = useToast();
   const db = getFirestore();
-  const storage = useStorage();
   const { user: authUser } = useUser();
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(user.avatarUrl || null);
-
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -84,74 +75,30 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
   });
   
   useEffect(() => {
-    // This effect runs when the `user` prop changes or when the dialog `open` state changes.
-    // It ensures the form is reset with the latest user data whenever the dialog is opened.
     if (open) {
-      setPreviewUrl(user.avatarUrl || null);
       form.reset({
         name: user.name || "",
         availability: user.availability || "",
         skills: user.skills?.map(skill => ({ value: skill })) || [],
         experience: user.experience?.map(exp => ({ value: exp })) || [],
-        avatarFile: undefined, // Clear any previously selected file
       });
     }
   }, [user, open, form]);
 
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-      form.setValue('avatarFile', file);
-    }
-  };
-
-
   async function onSubmit(values: ProfileFormValues) {
-    if (!authUser || !storage) {
-        toast({ variant: "destructive", title: "Authentication Error", description: "You are not logged in or storage is unavailable." });
+    if (!authUser) {
+        toast({ variant: "destructive", title: "Authentication Error", description: "You are not logged in." });
         return;
     }
     setIsSubmitting(true);
-    setUploadProgress(null);
-
-    let newAvatarUrl = user.avatarUrl;
 
     try {
-        const file = values.avatarFile as File | undefined;
-        if (file) {
-            setUploadProgress(0);
-            const fileId = uuidv4();
-            const filePath = `profile-pictures/${authUser.uid}/${fileId}`;
-            const fileRef = storageRef(storage, filePath);
-            
-            // Simulate progress for immediate feedback, then use actual upload
-            let progress = 10;
-            const interval = setInterval(() => {
-                progress = Math.min(progress + 10, 80);
-                setUploadProgress(progress);
-            }, 200);
-
-            const uploadTask = await uploadBytes(fileRef, file);
-            clearInterval(interval);
-            setUploadProgress(90);
-
-            newAvatarUrl = await getDownloadURL(uploadTask.ref);
-            setUploadProgress(100);
-        }
-
         const userRef = doc(db, 'users', authUser.uid);
         await updateDoc(userRef, {
             name: values.name,
             availability: values.availability,
             skills: values.skills?.map(s => s.value),
             experience: values.experience?.map(e => e.value),
-            avatarUrl: newAvatarUrl,
         });
 
         toast({
@@ -165,7 +112,6 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
         toast({ variant: "destructive", title: "Error", description: "Failed to update profile. Please try again." });
     } finally {
         setIsSubmitting(false);
-        setUploadProgress(null);
     }
   }
 
@@ -182,27 +128,15 @@ export function EditProfileDialog({ user, children }: EditProfileDialogProps) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-h-[70vh] overflow-y-auto pr-4">
             
-            <FormItem>
-              <FormLabel>Profile Picture</FormLabel>
-                <div className="flex items-center gap-4">
-                    <Avatar className="h-16 w-16">
-                      <AvatarImage src={previewUrl || undefined} />
-                      <AvatarFallback>{user.name?.charAt(0).toUpperCase() ?? 'U'}</AvatarFallback>
-                    </Avatar>
-                    <FormControl className="flex-1">
-                      <div className="relative">
-                          <Button asChild variant="outline" className="w-full">
-                            <label htmlFor="avatar-upload" className="cursor-pointer">
-                              <Upload className="mr-2 h-4 w-4" />
-                              Upload New Image
-                            </label>
-                          </Button>
-                          <input id="avatar-upload" type="file" accept="image/*" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileChange} />
-                      </div>
-                    </FormControl>
+            <div className="flex items-center gap-4">
+                <Avatar className="h-16 w-16">
+                  <AvatarImage src={user.avatarUrl || undefined} />
+                  <AvatarFallback>{user.name?.charAt(0).toUpperCase() ?? 'U'}</AvatarFallback>
+                </Avatar>
+                <div className="text-sm text-muted-foreground">
+                    Profile pictures are managed via your Google account.
                 </div>
-                {uploadProgress !== null && <Progress value={uploadProgress} className="w-full mt-2" />}
-            </FormItem>
+            </div>
 
             <FormField
               control={form.control}

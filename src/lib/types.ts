@@ -64,9 +64,9 @@ export interface Message {
 export interface Notification {
   id: string;
   userId: string;
-  type: 'new_request' | 'order_update' | 'new_message';
+  type: 'new_request' | 'order_update' | 'new_message' | 'welcome';
   message: string;
-  orderId: string;
+  orderId?: string;
   read: boolean;
   createdAt: Timestamp;
 }

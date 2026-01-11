@@ -6,7 +6,7 @@ import { useUser, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { collection, query, where, onSnapshot, orderBy, doc, updateDoc, writeBatch } from 'firebase/firestore';
 import type { Notification } from '@/lib/types';
-import { Loader2, Bell, Check, Mail, CaseSensitive } from 'lucide-react';
+import { Loader2, Bell, Check, Mail, CaseSensitive, User as UserIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
@@ -94,9 +94,21 @@ export default function NotificationsPage() {
         return <Bell className="h-5 w-5 text-purple-500" />;
       case 'new_message':
         return <Mail className="h-5 w-5 text-green-500" />;
+      case 'welcome':
+        return <UserIcon className="h-5 w-5 text-accent" />;
       default:
         return <Bell className="h-5 w-5" />;
     }
+  };
+
+  const getLinkForNotification = (notif: Notification) => {
+    if (notif.type === 'welcome') {
+        return '/profile';
+    }
+    if (notif.orderId) {
+        return `/order/${notif.orderId}`;
+    }
+    return '#';
   };
 
 
@@ -138,7 +150,7 @@ export default function NotificationsPage() {
             <div className="divide-y">
               {notifications.map(notif => (
                 <div key={notif.id} className={cn("p-4 transition-colors", !notif.read && "bg-primary/5")}>
-                    <Link href={`/order/${notif.orderId}`} className="block hover:bg-muted/20 rounded-md -m-2 p-2" onClick={() => !notif.read && handleMarkAsRead(notif.id)}>
+                    <Link href={getLinkForNotification(notif)} className="block hover:bg-muted/20 rounded-md -m-2 p-2" onClick={() => !notif.read && handleMarkAsRead(notif.id)}>
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div className="flex items-start gap-4">
                                 {!notif.read && <span className="flex h-2.5 w-2.5 translate-y-1.5 rounded-full bg-primary" />}

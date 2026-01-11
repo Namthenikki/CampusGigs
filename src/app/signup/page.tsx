@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { getFirestore, doc, setDoc } from 'firebase/firestore';
+import { getFirestore, doc, setDoc, writeBatch, collection, serverTimestamp } from 'firebase/firestore';
 
 export default function SignUpPage() {
   const { user, isUserLoading } = useUser();
@@ -40,9 +40,11 @@ export default function SignUpPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const newUser = userCredential.user;
 
-      // Create a new user profile document in Firestore
+      const batch = writeBatch(db);
+
+      // 1. Create user profile
       const userProfileRef = doc(db, "users", newUser.uid);
-      await setDoc(userProfileRef, {
+      batch.set(userProfileRef, {
         id: newUser.uid,
         name: newUser.email?.split('@')[0] || "New User",
         email: newUser.email,
@@ -51,6 +53,19 @@ export default function SignUpPage() {
         availability: "",
         avatarUrl: newUser.photoURL || `https://picsum.photos/seed/${newUser.uid}/100/100`,
       });
+
+      // 2. Create welcome notification
+      const notificationRef = doc(collection(db, 'notifications'));
+      batch.set(notificationRef, {
+        userId: newUser.uid,
+        type: "welcome",
+        message: "Welcome to CampusGigs! Click here to complete your profile.",
+        read: false,
+        createdAt: serverTimestamp()
+      });
+
+      await batch.commit();
+
 
       console.log("Sign Up Success! Profile created.");
       router.push('/profile?new=true'); // Redirect to profile to edit
