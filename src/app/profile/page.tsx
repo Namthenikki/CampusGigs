@@ -7,11 +7,10 @@ import { useAuth } from '@/context/AuthContext';
 import { getFirestore, doc, onSnapshot } from 'firebase/firestore';
 import type { User as UserType } from '@/lib/types';
 
-import { User, FileText, Loader2 } from "lucide-react";
+import { User, Briefcase, Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UserProfile } from "@/components/profile/user-profile";
-import { ApplicationHistory } from "@/components/profile/application-history";
-import { userApplications } from "@/lib/data"; // Keep mock data for now
+import { UserGigs } from '@/components/profile/user-gigs';
 
 export default function ProfilePage() {
   const { user, loading: authLoading } = useAuth();
@@ -59,7 +58,7 @@ export default function ProfilePage() {
     );
   }
   
-  if (!profile) {
+  if (!profile || !user) {
       // This might be shown briefly or if the profile doc doesn't exist
        return (
         <div className="flex justify-center items-center h-64">
@@ -81,16 +80,16 @@ export default function ProfilePage() {
             <User className="mr-2 h-4 w-4" />
             My Info
           </TabsTrigger>
-          <TabsTrigger value="applications">
-            <FileText className="mr-2 h-4 w-4" />
-            Application History
+          <TabsTrigger value="gigs">
+            <Briefcase className="mr-2 h-4 w-4" />
+            Your Gigs
           </TabsTrigger>
         </TabsList>
         <TabsContent value="profile" className="mt-6">
           <UserProfile user={profile} />
         </TabsContent>
-        <TabsContent value="applications" className="mt-6">
-          <ApplicationHistory applications={userApplications} />
+        <TabsContent value="gigs" className="mt-6">
+          <UserGigs userId={user.uid} />
         </TabsContent>
       </Tabs>
     </div>

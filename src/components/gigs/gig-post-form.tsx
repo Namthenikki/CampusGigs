@@ -20,10 +20,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { gigCategories } from "@/lib/data";
-import { useState } from "react";
-import { Loader2, PlusCircle, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Loader2, PlusCircle, Sparkles, Save } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { getFirestore, collection, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
+import type { Gig } from "@/lib/types";
 
 const gigSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100),
@@ -32,7 +33,14 @@ const gigSchema = z.object({
   price: z.coerce.number().positive("Price must be a positive number."),
 });
 
-export function GigPostForm() {
+type GigFormValues = z.infer<typeof gigSchema>;
+
+interface GigPostFormProps {
+  gig?: Gig; // Make gig optional for creation
+  onFormSubmit?: () => void; // Callback for when form is submitted
+}
+
+export function GigPostForm({ gig, onFormSubmit }: GigPostFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const { user } = useAuth();
@@ -40,7 +48,9 @@ export function GigPostForm() {
   const [isGenerating, setIsGenerating] = useState(false);
   const db = getFirestore();
 
-  const form = useForm<z.infer<typeof gigSchema>>({
+  const isEditMode = !!gig;
+
+  const form = useForm<GigFormValues>({
     resolver: zodResolver(gigSchema),
     defaultValues: {
       title: "",
@@ -48,6 +58,17 @@ export function GigPostForm() {
       price: 0,
     },
   });
+
+  useEffect(() => {
+    if (gig) {
+      form.reset({
+        title: gig.title,
+        description: gig.description,
+        category: gig.category,
+        price: gig.price,
+      });
+    }
+  }, [gig, form]);
 
   const handleAIWrite = async () => {
     const title = form.getValues("title");
@@ -98,42 +119,49 @@ export function GigPostForm() {
     }
   };
 
-  async function onSubmit(values: z.infer<typeof gigSchema>) {
+  async function onSubmit(values: GigFormValues) {
     if (!user) {
         toast({
             variant: "destructive",
             title: "Authentication Error",
-            description: "You must be logged in to post a gig.",
+            description: "You must be logged in to post or update a gig.",
         });
         return;
     }
     setIsSubmitting(true);
     
     try {
+      if (isEditMode) {
+        const gigRef = doc(db, 'gigs', gig.id);
+        await updateDoc(gigRef, {
+            ...values
+        });
+        toast({
+          title: "Gig Updated!",
+          description: `Your gig "${values.title}" has been saved.`,
+        });
+      } else {
         await addDoc(collection(db, "gigs"), {
-            title: values.title,
-            description: values.description,
-            category: values.category,
-            price: values.price,
+            ...values,
             sellerId: user.uid,
             sellerName: user.displayName,
             sellerEmail: user.email,
             sellerPhoto: user.photoURL,
             createdAt: serverTimestamp(),
         });
-        
         toast({
           title: "Gig Posted Successfully!",
           description: `Your gig "${values.title}" is now live.`,
         });
-        
         router.push('/');
+      }
+      onFormSubmit?.();
     } catch(error: any) {
-        console.error("Error posting gig: ", error);
+        console.error("Error submitting gig: ", error);
         toast({
             variant: "destructive",
             title: "Uh oh! Something went wrong.",
-            description: "There was a problem posting your gig. Please try again."
+            description: "There was a problem saving your gig. Please try again."
         });
     } finally {
         setIsSubmitting(false);
@@ -227,12 +255,12 @@ export function GigPostForm() {
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Publishing...
+                {isEditMode ? 'Saving...' : 'Publishing...'}
               </>
             ) : (
               <>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Publish Gig
+                {isEditMode ? <Save className="mr-2 h-4 w-4" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                {isEditMode ? 'Save Changes' : 'Publish Gig'}
               </>
             )}
         </Button>
