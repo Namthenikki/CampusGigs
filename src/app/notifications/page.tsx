@@ -4,19 +4,21 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { getFirestore, collection, query, where, onSnapshot, orderBy, doc, updateDoc } from 'firebase/firestore';
+import { getFirestore, collection, query, where, onSnapshot, orderBy, doc, updateDoc, writeBatch } from 'firebase/firestore';
 import type { Notification } from '@/lib/types';
-import { Loader2, Bell, Check } from 'lucide-react';
+import { Loader2, Bell, Check, Mail, CaseSensitive } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 export default function NotificationsPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const db = getFirestore();
+  const { toast } = useToast();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,6 +62,44 @@ export default function NotificationsPage() {
     }
   };
 
+  const handleMarkAllAsRead = async () => {
+    if (!user || notifications.length === 0) return;
+    
+    const unreadNotifications = notifications.filter(n => !n.read);
+    if(unreadNotifications.length === 0) {
+      toast({description: "No unread notifications."})
+      return;
+    };
+
+    const batch = writeBatch(db);
+    unreadNotifications.forEach(notif => {
+        const notifRef = doc(db, 'notifications', notif.id);
+        batch.update(notifRef, { read: true });
+    });
+    
+    try {
+        await batch.commit();
+        toast({ title: "Success", description: "All notifications marked as read."});
+    } catch (error) {
+        console.error("Error marking all as read: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not mark all as read.'});
+    }
+  };
+
+  const getIconForType = (type: Notification['type']) => {
+    switch (type) {
+      case 'new_request':
+        return <CaseSensitive className="h-5 w-5 text-blue-500" />;
+      case 'order_update':
+        return <Bell className="h-5 w-5 text-purple-500" />;
+      case 'new_message':
+        return <Mail className="h-5 w-5 text-green-500" />;
+      default:
+        return <Bell className="h-5 w-5" />;
+    }
+  };
+
+
   if (authLoading || (loading && user)) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -78,12 +118,18 @@ export default function NotificationsPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <Bell className="h-8 w-8" />
-        <div>
-            <h1 className="text-3xl font-bold font-headline">Notifications</h1>
-            <p className="text-muted-foreground">Your latest updates and alerts.</p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex items-center gap-4">
+            <Bell className="h-8 w-8" />
+            <div>
+                <h1 className="text-3xl font-bold font-headline">Notifications</h1>
+                <p className="text-muted-foreground">Your latest updates and alerts.</p>
+            </div>
         </div>
+        <Button onClick={handleMarkAllAsRead} variant="outline" size="sm">
+            <Check className="mr-2 h-4 w-4" />
+            Mark all as read
+        </Button>
       </div>
       
       <Card>
@@ -91,34 +137,21 @@ export default function NotificationsPage() {
           {notifications.length > 0 ? (
             <div className="divide-y">
               {notifications.map(notif => (
-                <div key={notif.id} className={cn("flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4", !notif.read && "bg-primary/5")}>
-                    <div className="flex items-start gap-3">
-                         {!notif.read && <span className="flex h-2 w-2 translate-y-1.5 rounded-full bg-primary" />}
-                        <div className="space-y-1">
-                            <p className="text-sm">{notif.message}</p>
-                            <p className="text-xs text-muted-foreground">
-                                {notif.createdAt ? formatDistanceToNow(notif.createdAt.toDate(), { addSuffix: true }) : ''}
-                            </p>
+                <div key={notif.id} className={cn("p-4 transition-colors", !notif.read && "bg-primary/5")}>
+                    <Link href={`/order/${notif.orderId}`} className="block hover:bg-muted/20 rounded-md -m-2 p-2" onClick={() => !notif.read && handleMarkAsRead(notif.id)}>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div className="flex items-start gap-4">
+                                {!notif.read && <span className="flex h-2.5 w-2.5 translate-y-1.5 rounded-full bg-primary" />}
+                                {getIconForType(notif.type)}
+                                <div className="space-y-1">
+                                    <p className="text-sm font-medium">{notif.message}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {notif.createdAt ? formatDistanceToNow(notif.createdAt.toDate(), { addSuffix: true }) : ''}
+                                    </p>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div className="flex gap-2 self-end sm:self-center">
-                        {notif.type === 'new_request' && (
-                            <Button asChild size="sm">
-                                <Link href={`/order/${notif.orderId}`}>View Request</Link>
-                            </Button>
-                        )}
-                         {notif.type === 'order_update' && (
-                            <Button asChild size="sm">
-                                <Link href={`/order/${notif.orderId}`}>View Order</Link>
-                            </Button>
-                        )}
-                        {!notif.read && (
-                            <Button variant="secondary" size="sm" onClick={() => handleMarkAsRead(notif.id)}>
-                                <Check className="mr-2 h-4 w-4" />
-                                Mark as Read
-                            </Button>
-                        )}
-                    </div>
+                    </Link>
                 </div>
               ))}
             </div>

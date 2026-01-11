@@ -88,14 +88,31 @@ export default function OrderDetailsPage() {
 
     setIsSubmitting(true);
     try {
-      const messagesRef = collection(db, 'orders', order.id, 'messages');
-      await addDoc(messagesRef, {
-        text: newMessage.trim(),
-        senderId: user.uid,
-        senderName: user.displayName || 'User',
-        timestamp: serverTimestamp(),
-      });
-      setNewMessage('');
+        const batch = writeBatch(db);
+
+        // 1. Add new message
+        const messagesRef = doc(collection(db, 'orders', order.id, 'messages'));
+        batch.set(messagesRef, {
+            text: newMessage.trim(),
+            senderId: user.uid,
+            senderName: user.displayName || 'User',
+            timestamp: serverTimestamp(),
+        });
+        
+        // 2. Create notification for the other user
+        const recipientId = user.uid === order.sellerId ? order.buyerId : order.sellerId;
+        const notificationRef = doc(collection(db, 'notifications'));
+        batch.set(notificationRef, {
+            userId: recipientId,
+            type: "new_message",
+            message: `New message from ${user.displayName || 'User'} about "${order.title}"`,
+            orderId: order.id,
+            read: false,
+            createdAt: serverTimestamp()
+        });
+
+        await batch.commit();
+        setNewMessage('');
     } catch (error) {
       console.error("Error sending message:", error);
       toast({ variant: 'destructive', title: 'Error', description: 'Could not send message.' });
@@ -139,9 +156,23 @@ export default function OrderDetailsPage() {
   const handleMarkAsComplete = async () => {
     if (!order || !user || user.uid !== order.sellerId) return;
 
+    const batch = writeBatch(db);
     const orderRef = doc(db, 'orders', order.id);
+    batch.update(orderRef, { status: 'completed' });
+
+    // Notify buyer
+    const notificationRef = doc(collection(db, 'notifications'));
+    batch.set(notificationRef, {
+        userId: order.buyerId,
+        type: "order_update",
+        message: `The order "${order.title}" has been marked as complete by the seller.`,
+        orderId: order.id,
+        read: false,
+        createdAt: serverTimestamp()
+    });
+
     try {
-        await updateDoc(orderRef, { status: 'completed' });
+        await batch.commit();
         toast({ title: 'Order Updated', description: 'The order has been marked as complete.' });
     } catch (error) {
         console.error("Error updating order:", error);
@@ -160,7 +191,7 @@ export default function OrderDetailsPage() {
     return notFound();
   }
 
-  const isChatDisabled = order.status !== 'in_progress';
+  const isChatDisabled = order.status !== 'in_progress' && order.status !== 'completed';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
@@ -256,6 +287,7 @@ export default function OrderDetailsPage() {
                         <div key={msg.id} className={cn("flex items-end gap-2", msg.senderId === user?.uid ? "justify-end" : "justify-start")}>
                             {msg.senderId !== user?.uid && (
                                 <Avatar className="h-8 w-8">
+                                     <AvatarImage src={isSeller ? order.buyerPhoto : order.sellerPhoto} />
                                     <AvatarFallback>{msg.senderName?.charAt(0) ?? '?'}</AvatarFallback>
                                 </Avatar>
                             )}
@@ -270,7 +302,7 @@ export default function OrderDetailsPage() {
                 ) : (
                     <div className="text-center text-muted-foreground py-8">
                       {order.status === 'pending_approval' && 'Once you accept the request, you can start chatting with the buyer.'}
-                      {order.status === 'in_progress' && 'Start the conversation!'}
+                      {(order.status === 'in_progress' || order.status === 'completed') && 'Start the conversation!'}
                       {order.status === 'rejected' && 'This request was declined.'}
                     </div>
                 )}

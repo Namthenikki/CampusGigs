@@ -17,8 +17,6 @@ import { useAuth, getFirebaseAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { collection, query, where, onSnapshot, getFirestore } from 'firebase/firestore';
-import type { Notification } from '@/lib/types';
-
 
 export function Header() {
   const { user, loading } = useAuth();
@@ -34,6 +32,8 @@ export function Header() {
       
       const unsubscribe = onSnapshot(q, (snapshot) => {
         setUnreadNotifications(snapshot.size);
+      }, (error) => {
+        console.error("Error fetching unread notifications:", error);
       });
 
       return () => unsubscribe();
