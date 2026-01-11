@@ -58,22 +58,34 @@ export function GigPostForm() {
     }
 
     setIsGenerating(true);
-    try {
-      const genAI = new GoogleGenerativeAI("AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE");
-      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-      const prompt = `Write a professional, 2-sentence description for a student service titled: "${title}"`;
-      const result = await model.generateContent(prompt);
-      const text = result.response.text();
-      form.setValue("description", text);
-    } catch (error) {
-      console.error("AI Generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Generation Failed",
-        description: "Could not generate a description. Please try again.",
-      });
-    } finally {
-      setIsGenerating(false);
+    let success = false;
+    const modelsToTry = ["gemini-1.5-flash", "gemini-pro", "gemini-1.0-pro"];
+    const genAI = new GoogleGenerativeAI("AIzaSyAjaZI2FxE3XQUKbIfLOnz3LCbD439aBGE");
+
+    for (const modelName of modelsToTry) {
+      try {
+        console.log(`Trying model: ${modelName}`);
+        const model = genAI.getGenerativeModel({ model: modelName });
+        const prompt = `Write a professional, 2-sentence description for a student service titled: "${title}"`;
+        const result = await model.generateContent(prompt);
+        const text = result.response.text();
+        form.setValue("description", text);
+        success = true;
+        break; // Exit loop on success
+      } catch (error) {
+        console.warn(`Model ${modelName} failed:`, error);
+        // Continue to the next model
+      }
+    }
+
+    setIsGenerating(false);
+
+    if (!success) {
+        toast({
+            variant: "destructive",
+            title: "AI Generation Failed",
+            description: "AI is warming up. Please wait 1 minute and try again.",
+        });
     }
   };
 
