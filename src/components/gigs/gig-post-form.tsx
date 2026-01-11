@@ -143,7 +143,7 @@ export function GigPostForm() {
             <FormItem>
               <div className="flex justify-between items-center mb-2">
                 <FormLabel>Description</FormLabel>
-                <Button type="button" size="sm" variant="secondary" onClick={handleAIWrite} disabled={isGenerating} style={{backgroundColor: '#8B5CF6', color: 'white'}}>
+                <Button type="button" size="sm" variant="secondary" onClick={handleAIWrite} disabled={isGenerating}>
                   {isGenerating ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
