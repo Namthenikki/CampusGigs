@@ -291,8 +291,8 @@ export default function OrderDetailsPage() {
                         <div key={msg.id} className={cn("flex items-end gap-2", msg.senderId === user?.uid ? "justify-end" : "justify-start")}>
                             {msg.senderId !== user?.uid && (
                                 <Avatar className="h-8 w-8">
-                                     <AvatarImage src={isSeller ? order.buyerPhoto : order.sellerPhoto} />
-                                    <AvatarFallback>{msg.senderName?.charAt(0) ?? '?'}</AvatarFallback>
+                                     <AvatarImage src={isSeller ? order.buyerPhoto || undefined : order.sellerPhoto || undefined} />
+                                    <AvatarFallback>{msg.senderName?.charAt(0).toUpperCase() ?? '?'}</AvatarFallback>
                                 </Avatar>
                             )}
                              <div className={cn("max-w-xs md:max-w-md p-3 rounded-lg", msg.senderId === user?.uid ? "bg-primary text-primary-foreground" : "bg-card border")}>

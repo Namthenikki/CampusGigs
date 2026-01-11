@@ -107,8 +107,8 @@ export default function InboxPage() {
                   <Link href={`/order/${order.id}`} key={order.id} className="block hover:bg-muted/50 transition-colors">
                     <div className="flex items-center gap-4 p-4">
                       <Avatar className="h-12 w-12 border">
-                        <AvatarImage src={otherPartyPhoto} alt={otherPartyName} />
-                        <AvatarFallback>{otherPartyName?.charAt(0) ?? '?'}</AvatarFallback>
+                        <AvatarImage src={otherPartyPhoto || undefined} alt={otherPartyName} />
+                        <AvatarFallback>{otherPartyName?.charAt(0).toUpperCase() ?? '?'}</AvatarFallback>
                       </Avatar>
                       <div className="flex-1">
                         <div className="flex justify-between items-start">

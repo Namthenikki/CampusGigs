@@ -70,8 +70,8 @@ export function UserProfile({ user }: UserProfileProps) {
         <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Avatar className="h-20 w-20 border-4 border-primary/20">
-              <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
-              <AvatarFallback>{user.name?.charAt(0) ?? 'U'}</AvatarFallback>
+              <AvatarImage src={user.avatarUrl || undefined} alt={user.name} data-ai-hint="person portrait" />
+              <AvatarFallback>{user.name?.charAt(0).toUpperCase() ?? 'U'}</AvatarFallback>
             </Avatar>
             <div>
               <CardTitle className="text-2xl font-headline">{user.name || 'New User'}</CardTitle>

@@ -35,7 +35,7 @@ export function GigCard({ gig }: GigCardProps) {
         <div className="flex items-center gap-2">
             <Avatar className="h-8 w-8">
                 <AvatarImage src={gig.sellerPhoto || undefined} alt={gig.sellerName} />
-                <AvatarFallback>{gig.sellerName?.charAt(0) ?? 'U'}</AvatarFallback>
+                <AvatarFallback>{gig.sellerName?.charAt(0).toUpperCase() ?? 'U'}</AvatarFallback>
             </Avatar>
             <span className="text-sm font-medium">{gig.sellerName}</span>
         </div>
