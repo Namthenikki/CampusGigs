@@ -61,7 +61,7 @@ export function GigPostForm() {
     try {
       const genAI = new GoogleGenerativeAI("AIzaSyCE_rTej9La4Um2vvJJBLdzirHJJkNA7yc");
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-      const prompt = `Write a professional, encouraging description (max 50 words) for a student marketplace gig titled: "${title}"`;
+      const prompt = `Write a professional, 2-sentence description for a student service titled: "${title}"`;
       const result = await model.generateContent(prompt);
       const text = result.response.text();
       form.setValue("description", text);
@@ -143,16 +143,16 @@ export function GigPostForm() {
             <FormItem>
               <div className="flex justify-between items-center mb-2">
                 <FormLabel>Description</FormLabel>
-                <Button type="button" size="sm" variant="secondary" onClick={handleAIWrite} disabled={isGenerating}>
+                <Button type="button" size="sm" variant="secondary" onClick={handleAIWrite} disabled={isGenerating} style={{backgroundColor: '#8B5CF6', color: 'white'}}>
                   {isGenerating ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Writing...
+                      Generating...
                     </>
                   ) : (
                     <>
                       <Sparkles className="mr-2 h-4 w-4" />
-                      AI Write
+                      AI Write Description
                     </>
                   )}
                 </Button>
