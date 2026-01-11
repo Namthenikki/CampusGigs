@@ -28,7 +28,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Send, Loader2, ShoppingCart } from 'lucide-react';
 import type { Gig } from '@/lib/types';
 import { useAuth } from '@/context/AuthContext';
-import { getFirestore, writeBatch, doc, collection, serverTimestamp } from 'firebase/firestore';
+import { getFirestore, writeBatch, doc, collection, serverTimestamp, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 
 const requestSchema = z.object({
@@ -63,14 +63,19 @@ export function RequestServiceDialog({ gig, disabled }: RequestServiceDialogProp
     form.control.disabled = true;
 
     try {
+      // Fetch the buyer's profile to get their name and photo
+      const userProfileRef = doc(db, 'users', user.uid);
+      const userProfileSnap = await getDoc(userProfileRef);
+      const userProfile = userProfileSnap.data();
+
       const batch = writeBatch(db);
       
       const orderRef = doc(collection(db, 'orders'));
       batch.set(orderRef, {
         gigId: gig.id,
         buyerId: user.uid,
-        buyerName: user.displayName || 'Anonymous',
-        buyerPhoto: user.photoURL || null,
+        buyerName: userProfile?.name || 'New User',
+        buyerPhoto: userProfile?.avatarUrl || null,
         sellerId: gig.sellerId,
         sellerName: gig.sellerName,
         sellerPhoto: gig.sellerPhoto || null,
@@ -85,7 +90,7 @@ export function RequestServiceDialog({ gig, disabled }: RequestServiceDialogProp
       batch.set(notificationRef, {
           userId: gig.sellerId,
           type: "new_request",
-          message: `${user.displayName || 'A user'} requested your gig: "${gig.title}"`,
+          message: `${userProfile?.name || 'A new user'} requested your gig: "${gig.title}"`,
           orderId: orderRef.id,
           read: false,
           createdAt: serverTimestamp()

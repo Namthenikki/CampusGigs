@@ -4,7 +4,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter, notFound, useParams } from 'next/navigation';
-import { getFirestore, doc, onSnapshot, updateDoc, collection, addDoc, serverTimestamp, query, orderBy, writeBatch } from 'firebase/firestore';
+import { getFirestore, doc, onSnapshot, updateDoc, collection, addDoc, serverTimestamp, query, orderBy, writeBatch, getDoc } from 'firebase/firestore';
 import type { Order, Message } from '@/lib/types';
 import { Loader2, Send, Download, CheckCircle, Ban, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -88,6 +88,10 @@ export default function OrderDetailsPage() {
 
     setIsSubmitting(true);
     try {
+        const userProfileRef = doc(db, 'users', user.uid);
+        const userProfileSnap = await getDoc(userProfileRef);
+        const senderName = userProfileSnap.data()?.name || 'New User';
+
         const batch = writeBatch(db);
 
         // 1. Add new message
@@ -95,7 +99,7 @@ export default function OrderDetailsPage() {
         batch.set(messagesRef, {
             text: newMessage.trim(),
             senderId: user.uid,
-            senderName: user.displayName || 'User',
+            senderName: senderName,
             timestamp: serverTimestamp(),
         });
         
@@ -105,7 +109,7 @@ export default function OrderDetailsPage() {
         batch.set(notificationRef, {
             userId: recipientId,
             type: "new_message",
-            message: `New message from ${user.displayName || 'User'} about "${order.title}"`,
+            message: `New message from ${senderName} about "${order.title}"`,
             orderId: order.id,
             read: false,
             createdAt: serverTimestamp()
@@ -253,7 +257,7 @@ export default function OrderDetailsPage() {
         <Card className="h-full flex flex-col">
             <CardHeader>
                 <CardTitle className="font-headline">Conversation</CardTitle>
-                <CardDescription>Chat with {isSeller ? order.buyerName : 'the seller'}</CardDescription>
+                <CardDescription>Chat with {isSeller ? order.buyerName : order.sellerName}</CardDescription>
             </CardHeader>
 
             {isSeller && order.status === 'pending_approval' && (
