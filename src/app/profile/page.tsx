@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
+import { getFirestore, doc, onSnapshot } from 'firebase/firestore';
 import type { User as UserType } from '@/lib/types';
 
 import { User, FileText, Loader2 } from "lucide-react";
@@ -28,37 +28,44 @@ export default function ProfilePage() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      if (!user) return;
-      setLoading(true);
-      try {
-        const docRef = doc(db, "users", user.uid);
-        const docSnap = await getDoc(docRef);
+    if (user) {
+      const docRef = doc(db, "users", user.uid);
+      const unsubscribe = onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
           setProfile(docSnap.data() as UserType);
         } else {
-          console.warn("No user profile found, redirecting to create one.");
-          // This case may happen if document creation failed or is slow
-          // For now, we will assume signup page handles it.
+          // This case might occur briefly if the user document is still being created after signup.
+          // The signup flow should handle creating it.
+          console.log("No such document!");
         }
-      } catch (error) {
-        console.error("Error fetching user profile:", error);
-      } finally {
         setLoading(false);
-      }
-    };
+      }, (error) => {
+        console.error("Error fetching user profile:", error);
+        setLoading(false);
+      });
 
-    if (user) {
-      fetchProfile();
+      return () => unsubscribe(); // Cleanup listener on component unmount
+    } else if (!authLoading) {
+        setLoading(false);
     }
-  }, [user, db]);
+  }, [user, db, authLoading]);
 
-  if (authLoading || loading || !profile) {
+
+  if (authLoading || loading) {
     return (
       <div className="flex justify-center items-center h-64">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
+  }
+  
+  if (!profile) {
+      // This might be shown briefly or if the profile doc doesn't exist
+       return (
+        <div className="flex justify-center items-center h-64">
+            <p>Could not load user profile.</p>
+        </div>
+       )
   }
 
   return (

@@ -17,6 +17,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { EditProfileDialog } from './edit-profile-dialog';
 
 interface UserProfileProps {
   user: User | null;
@@ -84,10 +85,12 @@ export function UserProfile({ user }: UserProfileProps) {
               )}
             </div>
           </div>
-          <Button variant="outline">
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Profile
-          </Button>
+          <EditProfileDialog user={user}>
+            <Button variant="outline">
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Profile
+            </Button>
+          </EditProfileDialog>
         </CardHeader>
         <CardContent className="space-y-6 pt-4">
           <div>
@@ -105,9 +108,9 @@ export function UserProfile({ user }: UserProfileProps) {
           <div>
             <h3 className="text-lg font-semibold font-headline mb-3">Experience</h3>
             {user.experience?.length > 0 ? (
-              <ul className="space-y-2 list-disc list-inside text-muted-foreground">
-                {user.experience.map((exp) => (
-                  <li key={exp}>{exp}</li>
+               <ul className="space-y-2 list-inside text-muted-foreground">
+                {user.experience.map((exp, index) => (
+                  <li key={index}>{exp}</li>
                 ))}
               </ul>
             ) : (
